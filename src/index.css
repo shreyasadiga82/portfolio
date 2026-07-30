@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+:root {
+  /* Lando Norris exact palette */
+  --cream: #e8e4df;
+  --cream-light: #f0ece7;
+  --dark: #1a1a18;
+  --dark-deep: #111110;
+  --olive: #3d3d2e;
+  --olive-dark: #2a2a1e;
+  --lime: #d2ff00;
+  --lime-bright: #e5ff00;
+  --white: #ffffff;
+  --text-dark: #1a1a18;
+  --text-muted: #8a8a7a;
+  --text-light: #c0c0b0;
+
+  --font-display: 'Outfit', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-mono: 'Space Grotesk', monospace;
+  --font-body: 'Inter', sans-serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--cream);
+  color: var(--text-dark);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--dark);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--lime);
+  border-radius: 3px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Topographic SVG background pattern */
+.bg-topo {
+  background-color: var(--cream);
+  background-image: url("data:image/svg+xml,%3Csvg width='800' height='800' viewBox='0 0 800 800' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ccc8c0' stroke-width='1' opacity='0.5'%3E%3Cpath d='M400 100 Q500 150 450 250 Q400 350 300 300 Q200 250 250 150 Q300 50 400 100Z'/%3E%3Cpath d='M400 50 Q550 120 480 280 Q410 440 260 370 Q110 300 180 140 Q250 -20 400 50Z'/%3E%3Cpath d='M400 0 Q600 90 510 310 Q420 530 220 440 Q20 350 110 130 Q200 -90 400 0Z'/%3E%3Cpath d='M600 400 Q650 500 600 600 Q550 700 450 650 Q350 600 400 500 Q450 400 600 400Z'/%3E%3Cpath d='M600 350 Q700 470 630 630 Q560 790 400 720 Q240 650 310 490 Q380 330 600 350Z'/%3E%3Cpath d='M200 500 Q250 600 200 700 Q150 800 50 750 Q-50 700 0 600 Q50 500 200 500Z'/%3E%3Cpath d='M700 200 Q750 300 700 350 Q650 400 600 350 Q550 300 600 200 Q650 100 700 200Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 800px 800px;
+}
+
+/* Hero Hover Effect */
+.hero-image-container:hover .hero-hover-image {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+
+.hero-image-container:hover .hero-base-image {
+  opacity: 0 !important;
+}

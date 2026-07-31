@@ -83,7 +83,7 @@ const About = () => {
               overflow: 'hidden',
             }}>
               <img
-                src="/download (1).png?v=2"
+                src="/download.png?v=2"
                 alt="Shreyas at work"
                 style={{
                   width: '100%',

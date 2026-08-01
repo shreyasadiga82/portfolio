@@ -41,6 +41,18 @@ const Contact = () => {
       }} />
 
       <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+        {/* Clue for password vault */}
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          right: '20px',
+          fontFamily: "'Space Grotesk', monospace",
+          fontSize: '0.7rem',
+          color: 'rgba(210, 255, 0, 0.15)',
+          pointerEvents: 'none',
+        }}>
+          42
+        </div>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}

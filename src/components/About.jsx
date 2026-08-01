@@ -13,7 +13,19 @@ const About = () => {
         overflow: 'hidden',
       }}
     >
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative' }}>
+        {/* Clue for password vault */}
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          left: '20px',
+          fontFamily: "'Space Grotesk', monospace",
+          fontSize: '0.7rem',
+          color: 'rgba(210, 255, 0, 0.15)',
+          pointerEvents: 'none',
+        }}>
+          I
+        </div>
         {/* Asymmetric photo + quote layout like Lando's gallery */}
         <div style={{
           display: 'grid',

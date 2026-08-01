@@ -98,6 +98,20 @@ const Projects = () => {
               onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px)'}
               onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
             >
+              {/* Clue for password vault */}
+              {i === 0 && (
+                <div style={{
+                  position: 'absolute',
+                  top: '10px',
+                  right: '10px',
+                  fontFamily: "'Space Grotesk', monospace",
+                  fontSize: '0.7rem',
+                  color: 'rgba(210, 255, 0, 0.15)',
+                  pointerEvents: 'none',
+                }}>
+                  A
+                </div>
+              )}
               {/* Topo bg decoration */}
               <div style={{
                 position: 'absolute', top: 0, right: 0, width: '200px', height: '200px',

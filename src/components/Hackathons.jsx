@@ -2,15 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 const hackathons = [
-  {
-    title: 'DevHack 3.0',
-    venue: 'Dayananda Sagar University',
-    date: 'SEPT 2026',
-    team: 'Team zero',
-    project:"",
-    stack:""
-
-  },
+ 
   {
     title: "Vishwakarma '26",
     venue: 'Cambridge Institute of Technology',
@@ -24,8 +16,8 @@ const hackathons = [
     venue: 'M.S. Ramaiah University of Applied Sciences',
     date: 'November 2025',
     team: 'Team "ideaX"',
-     project: '',
-    stack: '',
+     project: 'A college event management system with real-time notifications and scheduling.',
+    stack: 'html + css + javascript + react + firebase + sms api',
   },
 ];
 

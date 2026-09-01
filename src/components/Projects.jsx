@@ -20,25 +20,7 @@ const projects = [
     tech: ['FastAPI', 'Ollama', 'ChromaDB', 'Python', 'React'],
     github: 'https://github.com/shreyasadiga82',
     featured: true,
-  },
-  {
-    id: 'todo',
-    title: 'To-Do List Manager',
-    tagline: 'Python CLI Tool',
-    description: 'A clean Python-based task management engine with structured priority queues and file persistence.',
-    tech: ['Python', 'Data Structures'],
-    github: 'https://github.com/shreyasadiga82/todo-list-using-python-',
-    featured: false,
-  },
-  {
-    id: 'numguess',
-    title: 'Number Guessing Game',
-    tagline: 'Algorithm Game',
-    description: 'Interactive mathematical logic and binary search guessing algorithm game.',
-    tech: ['Python', 'Algorithms'],
-    github: 'https://github.com/shreyasadiga82/1.numberguessusing_python',
-    featured: false,
-  },
+  }
 ];
 
 const Projects = () => {

@@ -36,7 +36,7 @@ export const SoundProvider = ({ children }) => {
 
       osc.start();
       osc.stop(ctx.currentTime + 0.04);
-    } catch (e) {
+    } catch {
       // Audio context fallbacks
     }
   };
@@ -62,7 +62,7 @@ export const SoundProvider = ({ children }) => {
 
       osc.start();
       osc.stop(ctx.currentTime + 0.03);
-    } catch (e) {
+    } catch {
       // Audio context fallbacks
     }
   };

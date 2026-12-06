@@ -1,37 +1,150 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
+import { PROFILE } from '../data/profile';
 import { useSmoothScroll } from '../context/SmoothScrollProvider';
 import { useEasterEggActions } from '../context/EasterEggProvider';
+
+const NAV_LINKS = [
+  { id: 'hero', label: 'HOME', href: '#hero' },
+  { id: 'about', label: 'ABOUT', href: '#about' },
+  { id: 'skills', label: 'SKILLS', href: '#skills' },
+  { id: 'projects', label: 'PROJECTS', href: '#projects' },
+  { id: 'hackathons', label: 'HACKATHONS', href: '#hackathons' },
+  { id: 'education', label: 'EDUCATION', href: '#education' },
+  { id: 'contact', label: 'CONTACT', href: '#contact' },
+];
+
+const SOCIALS = [
+  { label: 'GITHUB', href: PROFILE.githubUrl },
+  { label: 'LINKEDIN', href: PROFILE.linkedinUrl },
+  { label: 'EMAIL', href: `mailto:${PROFILE.email}` },
+];
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
+  const progressBarRef = useRef(null);
+  const menuOverlayRef = useRef(null);
+  const toggleBtnRef = useRef(null);
   const { scrollTo, lockScroll, unlockScroll } = useSmoothScroll();
   const { incrementLogoClick } = useEasterEggActions();
+  const location = useLocation();
 
+  // Passive rAF-throttled scroll tracking for header background & progress bar
   useEffect(() => {
     let ticking = false;
+    const updateScroll = () => {
+      ticking = false;
+      const y = window.scrollY;
+      setScrolled(y > 60);
+      if (progressBarRef.current) {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+    };
+
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(() => {
-          setScrolled(window.scrollY > 60);
-          ticking = false;
-        });
+        requestAnimationFrame(updateScroll);
       }
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
+    updateScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [location.pathname]);
+
+  // Active section highlighting with IntersectionObserver
   useEffect(() => {
-    if (menuOpen) {
-      lockScroll('mobile-menu');
-    } else {
-      unlockScroll('mobile-menu');
+    if (location.pathname !== '/') {
+      setActiveSection('');
+      return undefined;
     }
-    return () => unlockScroll('mobile-menu');
+
+    const ids = NAV_LINKS.map((l) => l.id);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+    );
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [location.pathname]);
+
+  // Body scroll lock & accessible focus trap when menu is open
+  useEffect(() => {
+    if (!menuOpen) {
+      unlockScroll('mobile-menu');
+      return undefined;
+    }
+
+    lockScroll('mobile-menu');
+
+    const overlay = menuOverlayRef.current;
+    const toggleBtnNode = toggleBtnRef.current;
+    const prevFocus = document.activeElement;
+    const getFocusable = () =>
+      overlay
+        ? Array.from(
+            overlay.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+          )
+        : [];
+
+    const timer = setTimeout(() => {
+      const focusables = getFocusable();
+      if (focusables[0]) focusables[0].focus();
+    }, 50);
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = getFocusable();
+        const all = toggleBtnNode ? [toggleBtnNode, ...focusables] : focusables;
+        if (all.length === 0) return;
+
+        const first = all[0];
+        const last = all[all.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+      unlockScroll('mobile-menu');
+      if (prevFocus instanceof HTMLElement && prevFocus === toggleBtnNode) {
+        toggleBtnNode.focus();
+      }
+    };
   }, [menuOpen, lockScroll, unlockScroll]);
 
   const handleAnchor = (e, href) => {
@@ -40,237 +153,142 @@ const Navbar = () => {
     scrollTo(href);
   };
 
-  const navLinks = [
-    { label: 'HOME', href: '#hero' },
-    { label: 'ABOUT', href: '#about' },
-    { label: 'PROJECTS', href: '#projects' },
-    { label: 'HACKATHONS', href: '#hackathons' },
-    { label: 'EDUCATION', href: '#education' },
-    { label: 'CONTACT', href: '#contact' },
-  ];
-
-  const socials = [
-    { label: 'GITHUB', href: 'https://github.com/shreyasadiga82' },
-    { label: 'LINKEDIN', href: 'https://linkedin.com/in/shreyas-adiga-2b5345384' },
-    { label: 'EMAIL', href: 'mailto:shreyasadiga82@gmail.com' },
-  ];
-
   return (
     <>
-      <header
-        style={{
-          position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '1.5rem 2.5rem',
-          transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-          background: scrolled ? 'rgba(232, 228, 223, 0.85)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(8px)' : 'none',
-        }}
-      >
-        {/* Logo — top left, like "LANDO NORRIS" */}
+      <header className={`site-header${scrolled ? ' site-header--scrolled' : ''}`}>
         <a
           href="#hero"
+          aria-label="Shreyas Adiga — Home"
           onClick={(e) => {
             incrementLogoClick();
             handleAnchor(e, '#hero');
           }}
-          style={{ textDecoration: 'none' }}
+          className="brand-mark"
         >
-          <div style={{ lineHeight: 1 }}>
-            <div style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontWeight: 900,
-              fontSize: 'clamp(1.4rem, 2.5vw, 2rem)',
-              letterSpacing: '-0.02em',
-              textTransform: 'uppercase',
-              color: '#1a1a18',
-            }}>
-              SHREYAS
-            </div>
-            <div style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontWeight: 900,
-              fontSize: 'clamp(1.4rem, 2.5vw, 2rem)',
-              letterSpacing: '-0.02em',
-              textTransform: 'uppercase',
-              color: '#d2ff00',
-              WebkitTextStroke: '1px #1a1a18',
-            }}>
-              ADIGA
-            </div>
-          </div>
+          <div className="brand-first">SHREYAS</div>
+          <div className="brand-last">ADIGA</div>
         </a>
 
-        {/* Right side — contact button + hamburger */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        {/* Desktop inline navigation */}
+        <nav aria-label="Primary navigation" className="desktop-nav">
+          {NAV_LINKS.slice(1, 6).map((link) => (
+            <a
+              key={link.id}
+              href={link.href}
+              onClick={(e) => handleAnchor(e, link.href)}
+              className={`desktop-nav-link${
+                activeSection === link.id ? ' desktop-nav-link--active' : ''
+              }`}
+              aria-current={activeSection === link.id ? 'location' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="header-actions">
           <a
             href="#contact"
             onClick={(e) => handleAnchor(e, '#contact')}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-              background: '#d2ff00', color: '#1a1a18',
-              fontFamily: "'Outfit', sans-serif", fontWeight: 800,
-              fontSize: '0.85rem', letterSpacing: '0.05em',
-              textTransform: 'uppercase', padding: '0.7rem 1.4rem',
-              border: 'none', cursor: 'pointer', textDecoration: 'none',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(210,255,0,0.4)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
+            className="btn btn-lime header-contact-btn"
           >
             ✉ CONTACT
           </a>
 
           <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            style={{
-              width: '48px', height: '48px',
-              border: '1.5px solid #1a1a18', background: 'transparent',
-              cursor: 'pointer', display: 'flex', flexDirection: 'column',
-              alignItems: 'center', justifyContent: 'center', gap: '6px',
-              transition: 'border-color 0.3s ease',
-            }}
-            aria-label="Toggle Menu"
+            ref={toggleBtnRef}
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="hamburger-btn"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="site-nav-menu"
           >
-            <span style={{ display: 'block', width: '20px', height: '2px', background: '#1a1a18', transition: 'all 0.3s ease', transform: menuOpen ? 'rotate(45deg) translateY(4px)' : 'none' }} />
-            <span style={{ display: 'block', width: '20px', height: '2px', background: '#1a1a18', transition: 'all 0.3s ease', transform: menuOpen ? 'rotate(-45deg) translateY(-4px)' : 'none', opacity: menuOpen ? 1 : 1 }} />
+            <span
+              className={`hamburger-line${menuOpen ? ' hamburger-line--top-open' : ''}`}
+            />
+            <span
+              className={`hamburger-line${menuOpen ? ' hamburger-line--bottom-open' : ''}`}
+            />
           </button>
         </div>
+
+        {/* Scroll progress bar */}
+        <div ref={progressBarRef} className="scroll-progress-bar" aria-hidden="true" />
       </header>
 
-      {/* Full-screen menu overlay */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            id="site-nav-menu"
+            ref={menuOverlayRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              position: 'fixed', inset: 0, zIndex: 99,
-              background: '#2a2a1e',
-              display: 'flex',
-              overflow: 'hidden',
-            }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="nav-overlay"
           >
-            {/* Left side — photo */}
-            <div style={{
-              flex: '0 0 50%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              overflow: 'hidden',
-            }}
-            className="menu-photo-side"
-            >
-              <img
-                src="/shreyas_portrait.png?v=2"
-                alt="Shreyas Adiga"
-                style={{
-                  width: '80%', height: '80%',
-                  objectFit: 'cover', objectPosition: 'center top',
-                  filter: 'grayscale(30%) contrast(1.1)',
-                  mixBlendMode: 'multiply',
-                }}
-              />
+            <div className="nav-overlay-photo">
+              <picture>
+                <source srcSet="/shreyas_portrait.webp" type="image/webp" />
+                <img
+                  src="/shreyas_portrait.png"
+                  alt="Shreyas Adiga"
+                  width={754}
+                  height={746}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </div>
 
-            {/* Right side — navigation links */}
-            <div style={{
-              flex: '0 0 50%',
-              display: 'flex', flexDirection: 'column',
-              justifyContent: 'center', alignItems: 'flex-start',
-              padding: '4rem',
-            }}>
-              <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {navLinks.map((link, i) => (
+            <div className="nav-overlay-content">
+              <nav aria-label="Full screen navigation" className="nav-overlay-links">
+                {NAV_LINKS.map((link, i) => (
                   <motion.a
                     key={link.label}
                     href={link.href}
                     onClick={(e) => handleAnchor(e, link.href)}
-                    initial={{ opacity: 0, x: 40 }}
+                    initial={{ opacity: 0, x: 24 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.15 + i * 0.06, duration: 0.5 }}
-                    style={{
-                      fontFamily: "'Outfit', sans-serif",
-                      fontWeight: 900,
-                      fontSize: 'clamp(2rem, 4vw, 3.5rem)',
-                      textTransform: 'uppercase',
-                      color: '#e8e4df',
-                      letterSpacing: '-0.02em',
-                      lineHeight: 1.2,
-                      textDecoration: 'none',
-                      transition: 'color 0.3s ease',
-                      cursor: 'pointer',
-                    }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#d2ff00'}
-                    onMouseLeave={e => e.currentTarget.style.color = '#e8e4df'}
+                    transition={{ delay: 0.08 + i * 0.04, duration: 0.35 }}
+                    className={`nav-overlay-link${
+                      activeSection === link.id ? ' nav-overlay-link--active' : ''
+                    }`}
+                    aria-current={activeSection === link.id ? 'location' : undefined}
                   >
                     {link.label}
                   </motion.a>
                 ))}
               </nav>
 
-              {/* Badge */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.7 }}
-                style={{
-                  marginTop: '3rem',
-                  display: 'flex', flexDirection: 'column', gap: '0.25rem',
-                  fontFamily: "'Space Grotesk', monospace",
-                  fontSize: '0.75rem',
-                  color: '#8a8a7a',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.15em',
-                }}
-              >
-                <span>B.TECH AI/ML</span>
-                <span>MSRUAS BANGALORE</span>
-                <span>SINCE 2025</span>
-              </motion.div>
+              <div className="nav-overlay-meta">
+                <span>{PROFILE.degree}</span>
+                <span>{PROFILE.universityShort}</span>
+                <span>BATCH {PROFILE.batch}</span>
+              </div>
 
-              {/* Socials */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.8 }}
-                style={{
-                  marginTop: '2rem',
-                  display: 'flex', gap: '2rem',
-                  fontFamily: "'Outfit', sans-serif",
-                  fontWeight: 700,
-                  fontSize: '0.85rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}
-              >
-                {socials.map(s => (
+              <div className="nav-overlay-socials">
+                {SOCIALS.map((s) => (
                   <a
                     key={s.label}
                     href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={s.href.startsWith('http') ? '_blank' : undefined}
+                    rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                     onClick={() => setMenuOpen(false)}
-                    style={{ color: '#c0c0b0', textDecoration: 'none', transition: 'color 0.3s' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#d2ff00'}
-                    onMouseLeave={e => e.currentTarget.style.color = '#c0c0b0'}
+                    className="nav-overlay-social"
                   >
                     {s.label}
                   </a>
                 ))}
-              </motion.div>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .menu-photo-side {
-            display: none !important;
-          }
-        }
-      `}</style>
     </>
   );
 };

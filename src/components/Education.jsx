@@ -1,17 +1,18 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { PROFILE } from '../data/profile';
 
 const educationList = [
   {
-    degree: 'B.Tech in AI / ML',
-    institution: 'M.S. Ramaiah University of Applied Sciences, Bangalore',
-    year: '2025 – 2029',
+    degree: PROFILE.degree,
+    institution: `${PROFILE.university}, Bangalore`,
+    year: PROFILE.batch,
     status: 'CURRENTLY ENROLLED',
   },
   {
-    degree: '12th Grade',
+    degree: '12th Grade (Pre-University)',
     institution: 'EXCELLENT PU College',
-    year: '2023 - 2025',
+    year: '2023 – 2025',
     status: 'QUALIFIED',
   },
   {
@@ -24,92 +25,45 @@ const educationList = [
 
 const Education = () => {
   return (
-    <section
-      id="education"
-      className="bg-topo"
-      style={{
-        padding: 'clamp(4rem, 8vw, 8rem) clamp(2rem, 5vw, 4rem)',
-        position: 'relative',
-        overflowX: 'clip',
-      }}
-    >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        {/* Header */}
+    <section id="education" className="bg-topo section">
+      <div className="section-inner">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 32 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-10% 0px' }}
-          transition={{ duration: 0.7 }}
-          style={{ marginBottom: 'clamp(2.5rem, 5vw, 4rem)' }}
+          transition={{ duration: 0.6 }}
+          className="section-header"
         >
-          <div style={{ fontFamily: "'Space Grotesk', monospace", fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: '#8a8a7a', marginBottom: '0.5rem' }}>
-            CAREER PATH
+          <div>
+            <div className="section-kicker">05 — EDUCATION</div>
+            <h2 className="section-title">
+              EDUCATION <span className="section-title-stroke">&amp; TRACK</span>
+            </h2>
           </div>
-          <h2 style={{
-            fontFamily: "'Outfit', sans-serif", fontWeight: 900,
-            fontSize: 'clamp(2rem, 5vw, 4rem)', textTransform: 'uppercase',
-            color: '#1a1a18', letterSpacing: '-0.02em', lineHeight: 1.1,
-          }}>
-            EDUCATION <span style={{ color: '#d2ff00', WebkitTextStroke: '1px #1a1a18', fontStyle: 'italic' }}>&TRACK</span>
-          </h2>
         </motion.div>
 
-        {/* Education timeline */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+        <div className="edu-list">
           {educationList.map((edu, i) => (
             <motion.div
               key={edu.degree}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-10% 0px' }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '1rem',
-                padding: 'clamp(1.5rem, 2.5vw, 2rem) 0',
-                borderBottom: '1px solid rgba(26,26,24,0.12)',
-                cursor: 'default',
-                transition: 'padding-left 0.4s cubic-bezier(0.16,1,0.3,1)',
-              }}
-              onMouseEnter={e => e.currentTarget.style.paddingLeft = '1rem'}
-              onMouseLeave={e => e.currentTarget.style.paddingLeft = '0'}
+              transition={{ duration: 0.45, delay: i * 0.08 }}
+              className="edu-row"
             >
-              <div style={{ flex: 1, minWidth: '250px' }}>
-                <h3 style={{
-                  fontFamily: "'Outfit', sans-serif", fontWeight: 800,
-                  fontSize: 'clamp(1.1rem, 2vw, 1.5rem)', textTransform: 'uppercase',
-                  color: '#1a1a18', letterSpacing: '-0.01em', lineHeight: 1.2,
-                  marginBottom: '0.25rem',
-                }}>
-                  {edu.degree}
-                </h3>
-                <p style={{
-                  fontFamily: "'Inter', sans-serif", fontSize: '0.9rem',
-                  color: '#6a6a60', lineHeight: 1.5,
-                }}>
-                  {edu.institution}
-                </p>
+              <div className="edu-main">
+                <h3 className="edu-degree">{edu.degree}</h3>
+                <p className="edu-institution">{edu.institution}</p>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-                <span style={{
-                  fontFamily: "'Space Grotesk', monospace", fontSize: '0.7rem',
-                  textTransform: 'uppercase', letterSpacing: '0.1em',
-                  color: i === 0 ? '#d2ff00' : '#8a8a7a',
-                  background: i === 0 ? '#1a1a18' : 'transparent',
-                  padding: i === 0 ? '0.3rem 0.8rem' : '0',
-                }}>
+              <div className="edu-meta">
+                <span
+                  className={`edu-status${i === 0 ? ' edu-status--active' : ''}`}
+                >
                   {edu.status}
                 </span>
-                <span style={{
-                  fontFamily: "'Space Grotesk', monospace", fontSize: '0.75rem',
-                  fontWeight: 700, color: '#1a1a18', letterSpacing: '0.05em',
-                }}>
-                  {edu.year}
-                </span>
+                <span className="edu-year">{edu.year}</span>
               </div>
             </motion.div>
           ))}

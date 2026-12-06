@@ -1,227 +1,116 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { PROFILE } from '../data/profile';
+import { PROJECTS } from '../data/projects';
 
 const About = () => {
+  const projectCount = String(PROJECTS.length).padStart(2, '0');
+
   return (
-    <section
-      id="about"
-      className="bg-topo full-svh"
-      style={{
-        position: 'relative',
-        padding: 'clamp(4rem, 8vw, 8rem) clamp(2rem, 5vw, 4rem)',
-        overflowX: 'clip',
-      }}
-    >
-      <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative' }}>
+    <section id="about" className="bg-topo section">
+      <div className="section-inner section-inner--wide">
         {/* Clue for password vault */}
-        <div style={{
-          position: 'absolute',
-          top: '20px',
-          left: '20px',
-          fontFamily: "'Space Grotesk', monospace",
-          fontSize: '0.7rem',
-          color: 'rgba(210, 255, 0, 0.15)',
-          pointerEvents: 'none',
-        }}>
+        <div className="vault-clue" style={{ top: '12px', left: '12px' }}>
           I
         </div>
-        {/* Asymmetric photo + quote layout like Lando's gallery */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(12, 1fr)',
-          gap: 'clamp(1rem, 2vw, 2rem)',
-          alignItems: 'start',
-        }}>
 
-          {/* Quote — top right area */}
+        <div className="about-grid">
+          {/* Photo — top left on desktop */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ duration: 0.8 }}
-            style={{
-              gridColumn: '7 / 13',
-              gridRow: '1',
-              paddingTop: 'clamp(2rem, 6vw, 6rem)',
-            }}
+            transition={{ duration: 0.65 }}
+            className="about-photo-col"
           >
-            <p style={{
-              fontFamily: "'Playfair Display', serif",
-              fontStyle: 'italic',
-              fontSize: 'clamp(1.3rem, 2.5vw, 2rem)',
-              lineHeight: 1.5,
-              color: '#1a1a18',
-              maxWidth: '500px',
-            }}>
-              It doesn't matter <strong style={{ fontWeight: 700 }}>where</strong> you start,
-              it's <strong style={{ fontWeight: 700 }}>how</strong> you progress from there.
+            <div className="about-photo-caption">BANGALORE, 2026</div>
+            <div className="about-photo-frame">
+              <picture>
+                <source srcSet="/download.webp" type="image/webp" />
+                <img
+                  src="/download.png"
+                  alt="Shreyas Adiga working at desk"
+                  width={1536}
+                  height={1024}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          </motion.div>
+
+          {/* Quote — top right on desktop */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-10% 0px' }}
+            transition={{ duration: 0.7 }}
+            className="about-quote-col"
+          >
+            <p className="about-quote">
+              It doesn&apos;t matter <strong>where</strong> you start,
+              it&apos;s <strong>how</strong> you progress from there.
             </p>
-            {/* Signature line */}
-            <div style={{
-              marginTop: '1.5rem',
-              fontFamily: "'Playfair Display', serif",
-              fontStyle: 'italic',
-              fontSize: '1.8rem',
-              color: '#d2ff00',
-              WebkitTextStroke: '0.5px #1a1a18',
-            }}>
-              — SA
-            </div>
+            <div className="about-signature">— {PROFILE.shortMark}</div>
           </motion.div>
 
-          {/* Photo 1 — top left, portrait */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            style={{ gridColumn: '2 / 6', gridRow: '1' }}
-          >
-            <div style={{
-              fontFamily: "'Space Grotesk', monospace",
-              fontSize: '0.65rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.12em',
-              color: '#8a8a7a',
-              marginBottom: '0.5rem',
-            }}>
-              BANGALORE, 2026
-            </div>
-            <div style={{
-              width: '100%',
-              aspectRatio: '3/4',
-              background: '#d5d0c8',
-              overflow: 'hidden',
-            }}>
-              <img
-                src="/download.png?v=2"
-                alt="Shreyas at work"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectPosition: 'center top',
-                  objectFit: 'cover',
-                  mixBlendMode: 'multiply',
-                  filter: 'contrast(1.05)',
-                  transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-                onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.05)'}
-                onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
-              />
-            </div>
-          </motion.div>
-
-          {/* About text — middle-bottom */}
+          {/* About text — bottom left on desktop */}
           <motion.div
             initial={{ opacity: 0, clipPath: 'inset(100% 0 0 0)' }}
             whileInView={{ opacity: 1, clipPath: 'inset(0% 0 0 0)' }}
             viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              flex: '1 1 400px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              gridColumn: '1 / 7',
-              gridRow: '2',
-              paddingTop: '2rem',
-            }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            className="about-bio-col"
           >
-            <div style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontWeight: 900,
-              fontSize: 'clamp(1.8rem, 3vw, 2.5rem)',
-              textTransform: 'uppercase',
-              color: '#1a1a18',
-              letterSpacing: '-0.02em',
-              lineHeight: 1.15,
-              marginBottom: '1.5rem',
-            }}>
-              ABOUT <span style={{ color: '#d2ff00', WebkitTextStroke: '1px #1a1a18' }}>SHREYAS</span>
-            </div>
-            <p style={{
-              fontFamily: "'Inter', sans-serif",
-              fontSize: 'clamp(0.9rem, 1.2vw, 1.1rem)',
-              lineHeight: 1.8,
-              color: '#4a4a40',
-              maxWidth: '550px',
-            }}>
-              I am a student at M.S. Ramaiah University of Applied Sciences, Bangalore,
-              pursuing a B.Tech in AI/ML (2025–2029). Passionate about hackathons, building
-              intelligent autonomous systems, and turning ideas into working prototypes.
-              Currently building Agent-OS — an autonomous multi-agent operating system.
+            <div className="section-kicker">01 — ABOUT</div>
+            <h2 className="section-title" style={{ marginBottom: '1.25rem' }}>
+              ABOUT <span className="section-title-stroke">SHREYAS</span>
+            </h2>
+            <p className="about-bio">
+              I am a 2nd-year student at {PROFILE.university}, Bangalore,
+              pursuing a {PROFILE.degree} ({PROFILE.batch}). I focus on shipping
+              practical AI/ML systems, local LLM tooling, and full-stack web products—currently
+              building Agent-OS, an autonomous multi-agent operating system.
             </p>
 
-            {/* Stats row */}
-            <div style={{
-              marginTop: '2rem',
-              display: 'flex',
-              gap: 'clamp(1.5rem, 3vw, 3rem)',
-              borderTop: '1px solid rgba(26,26,24,0.15)',
-              paddingTop: '1.5rem',
-            }}>
+            <div className="about-stats">
               {[
-                { num: '03', label: 'PROJECTS' },
-                { num: '02', label: 'HACKATHONS' },
-                { num: '07+', label: 'TECHNOLOGIES' },
-              ].map(stat => (
+                { num: projectCount, label: 'PROJECTS' },
+                { num: '2029', label: 'GRADUATING' },
+                { num: 'AI/ML', label: 'FOCUS TRACK' },
+              ].map((stat) => (
                 <div key={stat.label}>
-                  <div style={{
-                    fontFamily: "'Outfit', sans-serif",
-                    fontWeight: 900,
-                    fontSize: 'clamp(1.5rem, 3vw, 2.5rem)',
-                    color: '#1a1a18',
-                    lineHeight: 1,
-                  }}>{stat.num}</div>
-                  <div style={{
-                    fontFamily: "'Space Grotesk', monospace",
-                    fontSize: '0.65rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.12em',
-                    color: '#8a8a7a',
-                    marginTop: '0.35rem',
-                  }}>{stat.label}</div>
+                  <div className="about-stat-num">{stat.num}</div>
+                  <div className="about-stat-label">{stat.label}</div>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* Second quote — right side lower */}
+          {/* Second quote — bottom right on desktop */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            style={{
-              gridColumn: '7 / 13',
-              gridRow: '2',
-              paddingTop: '3rem',
-            }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="about-secondary-col"
           >
-            <p style={{
-              fontFamily: "'Playfair Display', serif",
-              fontStyle: 'italic',
-              fontSize: 'clamp(1.1rem, 2vw, 1.6rem)',
-              lineHeight: 1.5,
-              color: '#4a4a40',
-              maxWidth: '450px',
-            }}>
+            <p className="about-quote-secondary">
               Since I started coding and had my first experience with AI systems,
-              I've worked tirelessly to make that dream of building truly autonomous
-              intelligence come true.
+              I&apos;ve worked continuously to turn ideas into dependable, real-world software.
             </p>
-            <div style={{
-              marginTop: '1.5rem',
-              fontFamily: "'Playfair Display', serif",
-              fontStyle: 'italic',
-              fontSize: '1.5rem',
-              color: '#1a1a18',
-              opacity: 0.4,
-            }}>
-              — SA
+            <div
+              style={{
+                marginTop: '1.25rem',
+                fontFamily: 'var(--font-serif)',
+                fontStyle: 'italic',
+                fontSize: '1.4rem',
+                color: 'var(--text-muted)',
+              }}
+            >
+              — {PROFILE.shortMark}
             </div>
           </motion.div>
-
         </div>
       </div>
     </section>

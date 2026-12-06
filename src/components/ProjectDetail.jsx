@@ -61,16 +61,24 @@ const ProjectDetail = () => {
     const prevTitle = document.title;
     const metaDesc = document.querySelector('meta[name="description"]');
     const prevDesc = metaDesc?.getAttribute('content') || '';
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const prevCanonical = canonical?.getAttribute('href') || '';
 
     document.title = `${project.title} | Shreyas Adiga (SA82)`;
     if (metaDesc && project.description) {
       metaDesc.setAttribute('content', project.description);
+    }
+    if (canonical) {
+      canonical.setAttribute('href', `https://shreyasadiga82.netlify.app/projects/${project.slug}`);
     }
 
     return () => {
       document.title = prevTitle;
       if (metaDesc && prevDesc) {
         metaDesc.setAttribute('content', prevDesc);
+      }
+      if (canonical && prevCanonical) {
+        canonical.setAttribute('href', prevCanonical);
       }
     };
   }, [project]);

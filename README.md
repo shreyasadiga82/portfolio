@@ -74,19 +74,15 @@ Eligible repositories are ordered in three tiers:
 
 ## Publishing Checklist
 
-Draft entries (`draft: true`) are visible in `npm run dev` with a **DRAFT** badge so you can preview them locally, and completely hidden from the UI, Command Palette, routes, and `sitemap.xml` in production builds (`npm run build`).
-
-1. **Un-drafting a project, hackathon, or Now-strip item:**
-   - Open the relevant file in `src/data/` (`projects.js`, `hackathons.js`, or `now.js`).
-   - Fill in every required field (`title`, `description`, `details` for projects; `title` and `project` for hackathons; `title` and `detail` for Now items) and remove any `TODO` text.
-   - Remove `draft: true` (or set `draft: false`).
-   - If publishing a new project, also add its `/projects/<slug>` URL to `public/sitemap.xml`.
-2. **How the `prebuild` guard works:**
-   - Running `npm run build` automatically executes `scripts/check-placeholders.js` (`prebuild`).
-   - It fails the build if any non-draft entry contains `"TODO"` (case-insensitive) or has an empty required field, or if `public/sitemap.xml` still references a draft project slug.
-3. **Adding your resume:**
-   - Save your PDF at `public/resume.pdf`.
-   - `vite.config.js` checks for `public/resume.pdf` at build time via `__HAS_RESUME__`: when missing, the Hero, Command Palette, and Victory modal show `"RESUME (COMING SOON)"`; when present, they automatically switch to direct download links.
+1. **Publishing or enriching a GitHub project:**
+   - Every public, non-fork, non-archived GitHub repository of `shreyasadiga82` syncs automatically (unless listed in `hiddenRepos` in `src/data/projectsConfig.js`, tagged `no-portfolio` on GitHub, or below `minScoreThreshold`).
+   - Optionally add curated `title`, `tagline`, `category`, `role`, `rank`, `demo`, `screenshot`, or `details` (`problem`, `built`, `architecture`, `learned`) in `src/data/projectOverrides.js` keyed by exact GitHub repo name.
+2. **Un-drafting hackathons or Now-strip items:**
+   - Open `src/data/hackathons.js` or `src/data/now.js`, fill in every required field, remove any `TODO` text, and set `draft: false` (or remove `draft: true`). Draft entries render with a **DRAFT** badge in `npm run dev` and are hidden in `npm run build`.
+3. **How the `prebuild` pipeline works:**
+   - Running `npm run build` executes `fetch-repos.mjs` (refreshes `src/data/generated/repos.json` and `public/sitemap.xml`), `check-placeholders.js` (fails if any published entry contains `"TODO"` or missing required fields), and `generate-resume.mjs` (generates `public/resume.pdf` or copies `public/resume-custom.pdf`).
+4. **Replacing the auto-generated resume:**
+   - Save your own PDF at `public/resume-custom.pdf`. During `prebuild`, `scripts/generate-resume.mjs` automatically copies it to `public/resume.pdf` instead of generating one.
 
 ## Easter Eggs (Spoiler-Light)
 

@@ -39,7 +39,8 @@ export const HACKATHONS = [
     venue: 'Cambridge Institute of Technology',
     team: 'Team "The Hack Stackers"',
     project: 'ResQTron — AI Emergency Response System',
-    stack: 'Python + AI/ML + Real-Time Telemetry',
+    projectSlug: 'resqtron',
+    stack: 'Python, AI/ML, Real-Time Telemetry',
     draft: false,
   },
   {
@@ -49,7 +50,7 @@ export const HACKATHONS = [
     venue: 'M.S. Ramaiah University of Applied Sciences',
     team: 'Team "ideaX"',
     project: 'College event management system with real-time notifications and scheduling',
-    stack: 'HTML + CSS + JavaScript + React + Firebase + SMS API',
+    stack: 'HTML, CSS, JavaScript, React, Firebase, SMS API',
     draft: false,
   },
 ];

@@ -193,7 +193,7 @@ export function normalizeRepo(apiRepo, extras = {}, override = null) {
 
   const rawDescription =
     apiRepo.description && apiRepo.description.trim() !== '..'
-      ? apiRepo.description.trim()
+      ? apiRepo.description.trim().replace(/^#+\s+/, '')
       : '';
   const readmeRaw = extras.readmeRaw || '';
   const readmeExcerpt =

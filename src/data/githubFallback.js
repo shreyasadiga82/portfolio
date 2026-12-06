@@ -1,19 +1,22 @@
+import snapshot from '../data/generated/repos.json';
+import { PROFILE } from './profile';
+
+const snapshotRepos = Array.isArray(snapshot.repos) ? snapshot.repos : [];
+
 export const GITHUB_FALLBACK = {
   profile: {
-    login: 'shreyasadiga82',
-    html_url: 'https://github.com/shreyasadiga82',
-    public_repos: null,
+    login: PROFILE.githubUsername,
+    html_url: PROFILE.githubUrl,
+    public_repos: snapshotRepos.length || null,
     followers: null,
   },
-  repos: [
-    {
-      id: 'resqtron',
-      name: 'ResQtron',
-      description: 'AI-powered emergency response and ambulance assistance system.',
-      language: 'Python',
-      html_url: 'https://github.com/shreyasadiga82/ResQtron',
-      updated_at: null,
-    },
-  ],
+  repos: snapshotRepos.slice(0, 6).map((r) => ({
+    id: r.slug,
+    name: r.name,
+    description: r.description,
+    language: r.language,
+    html_url: r.url,
+    updated_at: r.pushedAt,
+  })),
   events: [],
 };

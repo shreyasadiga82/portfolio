@@ -5,7 +5,7 @@ export const SKILL_GROUPS = [
     items: [
       {
         name: 'Ollama & LLMs',
-        projects: ['Agent-OS', 'AstraAi'],
+        projects: ['Agent-OS'],
       },
       {
         name: 'ChromaDB',
@@ -13,7 +13,7 @@ export const SKILL_GROUPS = [
       },
       {
         name: 'Computer Vision',
-        projects: ['ResQTron', 'Smart Face Recognition Attendance'],
+        projects: ['ResQTron', 'Smart Attendance System'],
       },
     ],
   },
@@ -23,15 +23,15 @@ export const SKILL_GROUPS = [
     items: [
       {
         name: 'FastAPI',
-        projects: ['ResQTron', 'Agent-OS', 'AstraAi'],
+        projects: ['ResQTron', 'Smart Attendance System', 'Agent-OS'],
       },
       {
         name: 'REST APIs',
-        projects: ['ResQTron', 'Agent-OS', 'Subscription Management'],
+        projects: ['ResQTron', 'Smart Attendance System', 'Campus e-Marketplace'],
       },
       {
         name: 'Firebase',
-        projects: ['MSRUAS Hackathon Event System'],
+        projects: ['MSRUAS Tech Hackathon 2025'],
       },
     ],
   },
@@ -41,11 +41,11 @@ export const SKILL_GROUPS = [
     items: [
       {
         name: 'React',
-        projects: ['Agent-OS', 'Portfolio V2', 'MSRUAS Hackathon'],
+        projects: ['Smart Attendance System', 'Portfolio', 'MSRUAS Tech Hackathon 2025'],
       },
       {
         name: 'HTML / CSS',
-        projects: ['KLiCKsy', 'Academy X Website', 'Portfolio V2'],
+        projects: ['ResQTron', 'LapLink', 'Portfolio'],
       },
     ],
   },
@@ -55,11 +55,15 @@ export const SKILL_GROUPS = [
     items: [
       {
         name: 'Python',
-        projects: ['ResQTron', 'Agent-OS', 'AstraAi', 'Face Attendance'],
+        projects: ['ResQTron', 'Smart Attendance System', 'LapLink'],
+      },
+      {
+        name: 'TypeScript',
+        projects: ['Campus e-Marketplace', 'Smart Attendance System', 'LapLink'],
       },
       {
         name: 'JavaScript',
-        projects: ['Agent-OS', 'KLiCKsy', 'Portfolio V2'],
+        projects: ['ResQTron', 'Campus e-Marketplace', 'Portfolio'],
       },
       {
         name: 'C / C++',

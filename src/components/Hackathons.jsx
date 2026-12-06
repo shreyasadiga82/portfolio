@@ -1,11 +1,24 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { FaGithub } from 'react-icons/fa';
 import { HACKATHONS } from '../data/hackathons';
 import { filterPublished } from '../utils/visibility';
+import { useRepos } from '../hooks/useRepos';
 
 const Hackathons = () => {
+  const { repos } = useRepos({ liveRefresh: false });
   const visibleHackathons = filterPublished(HACKATHONS);
   if (visibleHackathons.length === 0) return null;
+
+  const findMatchingRepo = (h) => {
+    if (h.projectSlug) {
+      const bySlug = repos.find((r) => r.slug.toLowerCase() === h.projectSlug.toLowerCase());
+      if (bySlug) return bySlug;
+    }
+    const text = (h.project || '').toLowerCase();
+    return repos.find((r) => text.includes(r.name.toLowerCase()) || text.includes(r.title.toLowerCase())) || null;
+  };
 
   return (
     <section
@@ -41,6 +54,8 @@ const Hackathons = () => {
         <div className="hackathons-timeline">
           {visibleHackathons.map((h, i) => {
             const metaLine = [h.date, h.venue].filter(Boolean).join(' — ');
+            const matchedRepo = findMatchingRepo(h);
+
             return (
               <motion.div
                 key={h.id}
@@ -71,7 +86,39 @@ const Hackathons = () => {
                     {h.stack}
                   </p>
                 )}
-                {h.team && <div className="hackathon-team">TEAM: {h.team}</div>}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                  }}
+                >
+                  {h.team && <div className="hackathon-team">TEAM: {h.team}</div>}
+                  {matchedRepo && (
+                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                      <Link
+                        to={`/projects/${matchedRepo.slug}`}
+                        className="project-link"
+                        style={{ color: 'var(--lime)', minHeight: '36px' }}
+                      >
+                        VIEW CASE STUDY →
+                      </Link>
+                      {matchedRepo.url && (
+                        <a
+                          href={matchedRepo.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-link"
+                          style={{ color: 'var(--text-on-dark)', minHeight: '36px' }}
+                        >
+                          <FaGithub aria-hidden="true" /> REPO
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
               </motion.div>
             );
           })}

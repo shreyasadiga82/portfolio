@@ -12,7 +12,7 @@ const loadModule = async (relPath) => {
 
 const collectTodoMatches = (value, fieldPath, errors) => {
   if (typeof value === 'string') {
-    if (/todo/i.test(value)) {
+    if (/\bTODO\b/.test(value) || /todo\(|todo:/i.test(value)) {
       errors.push(`${fieldPath} contains "TODO": ${JSON.stringify(value)}`);
     }
     return;
@@ -33,16 +33,20 @@ const isNonEmptyString = (val) => typeof val === 'string' && val.trim().length >
 async function main() {
   const errors = [];
 
-  const { PROJECTS = [], EARLY_PROJECTS = [] } = await loadModule('src/data/projects.js');
   const { HACKATHONS = [] } = await loadModule('src/data/hackathons.js');
   const { NOW_ITEMS = [] } = await loadModule('src/data/now.js');
   const { PROFILE = {} } = await loadModule('src/data/profile.js');
+  const { PROJECT_OVERRIDES = {} } = await loadModule('src/data/projectOverrides.js');
+  const { PROJECTS_CONFIG = {} } = await loadModule('src/data/projectsConfig.js');
 
-  const publishedProjects = PROJECTS.filter((p) => p.draft !== true);
-  const draftProjects = PROJECTS.filter((p) => p.draft === true);
+  const snapshotPath = path.join(rootDir, 'src/data/generated/repos.json');
+  const snapshot = fs.existsSync(snapshotPath)
+    ? JSON.parse(fs.readFileSync(snapshotPath, 'utf8'))
+    : { repos: [], hiddenLowQuality: [], excludedStructural: [] };
 
-  const publishedEarly = EARLY_PROJECTS.filter((p) => p.draft !== true);
-  const draftEarly = EARLY_PROJECTS.filter((p) => p.draft === true);
+  const publishedProjects = Array.isArray(snapshot.repos) ? snapshot.repos : [];
+  const hiddenProjectsCount =
+    (snapshot.hiddenLowQuality?.length || 0) + (snapshot.excludedStructural?.length || 0);
 
   const publishedHackathons = HACKATHONS.filter((h) => h.draft !== true);
   const draftHackathons = HACKATHONS.filter((h) => h.draft === true);
@@ -50,41 +54,21 @@ async function main() {
   const publishedNow = NOW_ITEMS.filter((n) => n.draft !== true);
   const draftNow = NOW_ITEMS.filter((n) => n.draft === true);
 
-  // Validate published PROJECTS
   for (const project of publishedProjects) {
-    const label = `PROJECTS["${project.slug || project.title || 'unknown'}"]`;
+    const label = `repos.json["${project.slug || project.name}"]`;
     if (!isNonEmptyString(project.title)) {
-      errors.push(`${label} is non-draft but has an empty "title".`);
+      errors.push(`${label} has an empty "title".`);
     }
     if (!isNonEmptyString(project.description)) {
-      errors.push(`${label} is non-draft but has an empty "description".`);
-    }
-    if (!isNonEmptyString(project.slug)) {
-      errors.push(`${label} is non-draft but has an empty "slug".`);
-    }
-    const detailsEntries =
-      project.details && typeof project.details === 'object'
-        ? Object.values(project.details).filter(isNonEmptyString)
-        : [];
-    if (detailsEntries.length === 0) {
-      errors.push(`${label} is non-draft but has an empty "details" object.`);
+      errors.push(`${label} has an empty "description".`);
     }
     collectTodoMatches(project, label, errors);
   }
 
-  // Validate published EARLY_PROJECTS
-  for (const ep of publishedEarly) {
-    const label = `EARLY_PROJECTS["${ep.slug || ep.title || 'unknown'}"]`;
-    if (!isNonEmptyString(ep.title)) {
-      errors.push(`${label} is non-draft but has an empty "title".`);
-    }
-    if (!isNonEmptyString(ep.tagline)) {
-      errors.push(`${label} is non-draft but has an empty "tagline".`);
-    }
-    collectTodoMatches(ep, label, errors);
+  for (const [key, override] of Object.entries(PROJECT_OVERRIDES)) {
+    collectTodoMatches(override, `PROJECT_OVERRIDES["${key}"]`, errors);
   }
 
-  // Validate published HACKATHONS
   for (const h of publishedHackathons) {
     const label = `HACKATHONS["${h.id || h.title || 'unknown'}"]`;
     if (!isNonEmptyString(h.title)) {
@@ -96,7 +80,6 @@ async function main() {
     collectTodoMatches(h, label, errors);
   }
 
-  // Validate published NOW_ITEMS
   for (const item of publishedNow) {
     const label = `NOW_ITEMS["${item.label || item.title || 'unknown'}"]`;
     if (!isNonEmptyString(item.title)) {
@@ -108,34 +91,32 @@ async function main() {
     collectTodoMatches(item, label, errors);
   }
 
-  // Validate PROFILE rendered strings (birthdayMMDD & heroAltPortrait are excluded by design)
   for (const [key, val] of Object.entries(PROFILE)) {
     if (key === 'birthdayMMDD' || key === 'heroAltPortrait') continue;
     collectTodoMatches(val, `PROFILE.${key}`, errors);
   }
 
-  // Verify sitemap.xml does not expose draft project slugs
+  // Ensure hiddenRepos do not appear in sitemap.xml
   const sitemapPath = path.join(rootDir, 'public/sitemap.xml');
   if (fs.existsSync(sitemapPath)) {
     const sitemapText = fs.readFileSync(sitemapPath, 'utf8');
-    for (const draft of draftProjects) {
-      if (draft.slug && sitemapText.includes(`/projects/${draft.slug}`)) {
-        errors.push(`public/sitemap.xml includes draft project slug "/projects/${draft.slug}".`);
+    for (const hidden of PROJECTS_CONFIG.hiddenRepos || []) {
+      if (sitemapText.includes(`/projects/${hidden.toLowerCase()}`)) {
+        errors.push(`public/sitemap.xml contains hidden repo "/projects/${hidden.toLowerCase()}".`);
       }
     }
   }
 
   if (errors.length > 0) {
-    console.error('\n[prebuild placeholder guard] Build failed! Found placeholder/incomplete data in published entries:\n');
+    console.error('\n[prebuild placeholder guard] Build failed! Found placeholder/incomplete data:\n');
     for (const err of errors) {
       console.error(`  - ${err}`);
     }
-    console.error('\nEither fill in the missing fields or mark the entry with `draft: true`.\n');
     process.exit(1);
   }
 
   console.log(
-    `${publishedProjects.length} projects published, ${draftProjects.length} drafts hidden; ${publishedHackathons.length} hackathons published, ${draftHackathons.length} drafts hidden (early projects: ${publishedEarly.length} published / ${draftEarly.length} drafts; now strip: ${publishedNow.length} published / ${draftNow.length} drafts)`
+    `${publishedProjects.length} projects published, ${hiddenProjectsCount} hidden; ${publishedHackathons.length} hackathons published, ${draftHackathons.length} drafts hidden (now strip: ${publishedNow.length} published, ${draftNow.length} drafts)`
   );
 }
 

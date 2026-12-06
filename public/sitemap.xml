@@ -11,7 +11,37 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://shreyasadiga82.netlify.app/projects/agent-os</loc>
+    <loc>https://shreyasadiga82.netlify.app/projects/campus_e_marketplace</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shreyasadiga82.netlify.app/projects/nebularelay</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shreyasadiga82.netlify.app/projects/laplink</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shreyasadiga82.netlify.app/projects/smart_attendance</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shreyasadiga82.netlify.app/projects/portfolio</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shreyasadiga82.netlify.app/projects/todo-list-using-python-</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shreyasadiga82.netlify.app/projects/1.numberguessusing_python</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

@@ -42,6 +42,19 @@ npm run lint     # Run oxlint
     └── main.jsx           # Application entry point
 ```
 
+## GitHub Auto-Sync & Netlify Auto-Redeploy
+
+Projects are sourced automatically from GitHub (`shreyasadiga82`) via `src/lib/repos.js`:
+- **Build-time snapshot:** `scripts/fetch-repos.mjs` runs in `prebuild` and writes `src/data/generated/repos.json` + updates `public/sitemap.xml`.
+- **Live browser refresh:** `src/hooks/useRepos.js` renders the snapshot immediately and refreshes from the GitHub REST API (10-minute `sessionStorage` cache).
+- **Controlling visibility from GitHub:** add the topic `no-portfolio` to hide a repository or `portfolio-featured` to feature it. Add exact repo names to `hiddenRepos` in `src/data/projectsConfig.js` to exclude them permanently.
+
+### Setting up Netlify Auto-Redeploy (`.github/workflows/refresh-site.yml`)
+
+1. In Netlify: **Site configuration → Build & deploy → Continuous deployment → Build hooks → Add build hook** (target branch `main`). Copy the webhook URL.
+2. In GitHub repo settings: **Settings → Secrets and variables → Actions → New repository secret** named `NETLIFY_BUILD_HOOK` with that webhook URL. The workflow runs every 6 hours, on `push` to `main`, and via manual dispatch.
+3. *(Optional)* In Netlify: **Environment variables → Add a variable** named `GITHUB_TOKEN` (a read-only personal access token). This raises the GitHub API build rate limit and enables fetching **pinned repositories** via GraphQL.
+
 ## Publishing Checklist
 
 Draft entries (`draft: true`) are visible in `npm run dev` with a **DRAFT** badge so you can preview them locally, and completely hidden from the UI, Command Palette, routes, and `sitemap.xml` in production builds (`npm run build`).

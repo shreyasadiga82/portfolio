@@ -1,11 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { PROFILE } from '../data/profile';
-import { PROJECTS } from '../data/projects';
-import { filterPublished } from '../utils/visibility';
+import { useRepos } from '../hooks/useRepos';
 
 const About = () => {
-  const projectCount = String(filterPublished(PROJECTS).length).padStart(2, '0');
+  const { repos } = useRepos({ liveRefresh: false });
+  const projectCount = String(repos.length).padStart(2, '0');
 
   return (
     <section id="about" className="bg-topo section">

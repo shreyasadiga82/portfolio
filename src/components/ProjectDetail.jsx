@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { FaGithub, FaExternalLinkAlt, FaArrowLeft } from 'react-icons/fa';
-import { PROJECTS } from '../data/projects';
-import { isVisibleEntry } from '../utils/visibility';
+import { FaGithub, FaExternalLinkAlt, FaArrowLeft, FaStar } from 'react-icons/fa';
+import { useRepos, fetchSingleRepoBySlug } from '../hooks/useRepos';
+import { formatRelativeTime } from '../lib/repos';
 import NotFound from './NotFound';
+
+const ReadmeMarkdown = lazy(() => import('./ReadmeMarkdown'));
 
 const DetailField = ({ title, content }) => {
   if (!content) return null;
@@ -17,15 +19,91 @@ const DetailField = ({ title, content }) => {
 
 const ProjectDetail = () => {
   const { slug } = useParams();
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const { repos } = useRepos({ liveRefresh: true });
+  const fromList = repos.find((p) => p.slug.toLowerCase() === (slug || '').toLowerCase()) || null;
+
+  const [fetched, setFetched] = useState(null);
+  const [readmeRaw, setReadmeRaw] = useState('');
+  const [resolving, setResolving] = useState(() => !fromList);
+  const [notFound, setNotFound] = useState(false);
+
+  const project = fromList || fetched;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [slug]);
 
-  if (!project || !isVisibleEntry(project)) {
+  useEffect(() => {
+    let cancelled = false;
+    setFetched(null);
+    setReadmeRaw('');
+    setNotFound(false);
+    setResolving(true);
+
+    fetchSingleRepoBySlug(slug).then((result) => {
+      if (cancelled) return;
+      if (!result) {
+        if (!fromList) setNotFound(true);
+      } else {
+        if (!fromList) setFetched(result.repo);
+        setReadmeRaw(result.readmeRaw || '');
+      }
+      setResolving(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, fromList]);
+
+  useEffect(() => {
+    if (!project) return undefined;
+    const prevTitle = document.title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const prevDesc = metaDesc?.getAttribute('content') || '';
+
+    document.title = `${project.title} | Shreyas Adiga (SA82)`;
+    if (metaDesc && project.description) {
+      metaDesc.setAttribute('content', project.description);
+    }
+
+    return () => {
+      document.title = prevTitle;
+      if (metaDesc && prevDesc) {
+        metaDesc.setAttribute('content', prevDesc);
+      }
+    };
+  }, [project]);
+
+  if (resolving && !project) {
+    return (
+      <main id="main-content" className="bg-topo full-svh detail-page">
+        <div className="section-inner">
+          <Link to="/#projects" className="detail-back-link">
+            <FaArrowLeft aria-hidden="true" /> BACK TO PROJECTS
+          </Link>
+          <div className="detail-header-card">
+            <div className="section-kicker" style={{ color: 'var(--lime)' }}>
+              LOADING REPOSITORY...
+            </div>
+            <h1 className="section-title" style={{ color: 'var(--text-on-dark)' }}>
+              FETCHING PROJECT
+            </h1>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (notFound || !project) {
     return <NotFound />;
   }
+
+  const languageList = Object.keys(project.languages || {});
+  const chips = Array.from(
+    new Set([...languageList, ...(project.topics || [])].filter(Boolean))
+  );
+  const updatedLabel = formatRelativeTime(project.pushedAt);
 
   return (
     <main id="main-content" className="bg-topo full-svh detail-page">
@@ -35,36 +113,34 @@ const ProjectDetail = () => {
         </Link>
 
         <header className="detail-header-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div className="section-kicker" style={{ color: 'var(--lime)', marginBottom: 0 }}>
-              {project.category} // CASE STUDY
-            </div>
-            {import.meta.env.DEV && project.draft && (
-              <span className="draft-badge">DRAFT</span>
-            )}
+          <div className="section-kicker" style={{ color: 'var(--lime)', marginBottom: '0.35rem' }}>
+            {project.category} // CASE STUDY
           </div>
           <h1
             className="section-title"
-            style={{ color: 'var(--text-on-dark)', margin: '0.5rem 0 0.75rem' }}
+            style={{ color: 'var(--text-on-dark)', margin: '0.25rem 0 0.75rem' }}
           >
             {project.title}
           </h1>
-          {(project.description || project.tagline) && (
+          {project.description && (
             <p style={{ fontSize: '1.05rem', color: 'var(--text-light)', maxWidth: '64ch' }}>
-              {project.description || project.tagline}
+              {project.description}
             </p>
           )}
 
-          {(project.role || project.status) && (
-            <div className="detail-meta-row">
-              {project.role && <span>ROLE: {project.role}</span>}
-              {project.status && <span>STATUS: {project.status}</span>}
-            </div>
-          )}
+          <div className="detail-meta-row">
+            {project.role && <span>ROLE: {project.role}</span>}
+            {project.stars > 0 && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <FaStar aria-hidden="true" style={{ color: 'var(--lime)' }} /> {project.stars} STARS
+              </span>
+            )}
+            {updatedLabel && <span>UPDATED {updatedLabel.toUpperCase()}</span>}
+          </div>
 
-          {project.tech?.length > 0 && (
+          {chips.length > 0 && (
             <div className="project-tags" style={{ marginBottom: '1.5rem' }}>
-              {project.tech.map((t) => (
+              {chips.map((t) => (
                 <span
                   key={t}
                   className="project-tag"
@@ -76,53 +152,88 @@ const ProjectDetail = () => {
             </div>
           )}
 
-          {(project.github || project.demo) && (
-            <div className="project-actions">
-              {project.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-lime"
-                >
-                  <FaGithub aria-hidden="true" /> VIEW ON GITHUB
-                </a>
-              )}
-              {project.demo && (
-                <a
-                  href={project.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-outline-light"
-                >
-                  <FaExternalLinkAlt aria-hidden="true" /> LIVE DEMO
-                </a>
-              )}
-            </div>
-          )}
+          <div className="project-actions">
+            {project.url && (
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-lime"
+              >
+                <FaGithub aria-hidden="true" /> VIEW ON GITHUB
+              </a>
+            )}
+            {project.homepage && (
+              <a
+                href={project.homepage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-light"
+              >
+                <FaExternalLinkAlt aria-hidden="true" /> LIVE DEMO
+              </a>
+            )}
+            {project.url && (
+              <a
+                href={`${project.url}#readme`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-light"
+              >
+                READ FULL README ON GITHUB ↗
+              </a>
+            )}
+          </div>
         </header>
 
-        {project.screenshot && (
+        {project.image && (
           <div style={{ marginBottom: '2rem' }}>
             <img
-              src={project.screenshot}
-              alt={`${project.title} screenshot`}
+              src={project.image}
+              alt={`${project.title} preview`}
               loading="lazy"
               decoding="async"
-              style={{ borderRadius: 'var(--radius-md)', width: '100%' }}
+              style={{ borderRadius: 'var(--radius-md)', width: '100%', maxHeight: '480px', objectFit: 'cover' }}
             />
           </div>
         )}
 
-        <div className="detail-sections-grid">
-          <DetailField title="01 // Problem" content={project.details?.problem} />
-          <DetailField title="02 // What I Built" content={project.details?.built} />
-          <DetailField
-            title="03 // Architecture & Flow"
-            content={project.details?.architecture}
-          />
-          <DetailField title="04 // What I Learned" content={project.details?.learned} />
-        </div>
+        {project.readmeExcerpt && (
+          <div className="detail-block" style={{ marginBottom: '1.5rem' }}>
+            <h2 className="detail-block-title">Repository Overview (README)</h2>
+            <p className="detail-block-body">{project.readmeExcerpt}</p>
+          </div>
+        )}
+
+        {project.details && (
+          <div className="detail-sections-grid" style={{ marginBottom: '1.5rem' }}>
+            <DetailField title="01 // Problem" content={project.details.problem} />
+            <DetailField title="02 // What I Built" content={project.details.built} />
+            <DetailField title="03 // Architecture & Flow" content={project.details.architecture} />
+            <DetailField title="04 // What I Learned" content={project.details.learned} />
+          </div>
+        )}
+
+        {readmeRaw && (
+          <details className="detail-block" style={{ marginTop: '1rem' }}>
+            <summary
+              style={{
+                cursor: 'pointer',
+                fontFamily: 'var(--font-display)',
+                fontWeight: 800,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+              }}
+            >
+              Full Sanitized README
+            </summary>
+            <div style={{ marginTop: '1rem' }}>
+              <Suspense fallback={<p>Loading README…</p>}>
+                <ReadmeMarkdown markdown={readmeRaw} />
+              </Suspense>
+            </div>
+          </details>
+        )}
       </div>
     </main>
   );

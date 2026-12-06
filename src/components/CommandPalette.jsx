@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PROFILE } from '../data/profile';
-import { PROJECTS } from '../data/projects';
 import { HACKATHONS } from '../data/hackathons';
 import { NOW_ITEMS } from '../data/now';
 import { filterPublished } from '../utils/visibility';
+import { useRepos } from '../hooks/useRepos';
 import { useSmoothScroll } from '../context/SmoothScrollProvider';
 
 const CommandPalette = ({ open, onOpenChange }) => {
@@ -13,6 +13,7 @@ const CommandPalette = ({ open, onOpenChange }) => {
   const [toast, setToast] = useState('');
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const { repos } = useRepos({ liveRefresh: false });
   const { scrollTo, lockScroll, unlockScroll } = useSmoothScroll();
 
   useEffect(() => {
@@ -45,7 +46,6 @@ const CommandPalette = ({ open, onOpenChange }) => {
   }, [open, lockScroll, unlockScroll]);
 
   const actions = useMemo(() => {
-    const visibleProjects = filterPublished(PROJECTS);
     const hasNow = filterPublished(NOW_ITEMS).length > 0;
     const hasHackathons = filterPublished(HACKATHONS).length > 0;
 
@@ -65,9 +65,9 @@ const CommandPalette = ({ open, onOpenChange }) => {
       { id: 'sec-contact', group: 'Section', label: 'Jump to Contact', run: () => scrollTo('#contact') },
     ];
 
-    const projectItems = visibleProjects.map((p) => ({
+    const projectItems = repos.map((p) => ({
       id: `proj-${p.slug}`,
-      group: p.draft ? 'Project (Draft)' : 'Project',
+      group: 'Project',
       label: p.tagline ? `${p.title} — ${p.tagline}` : p.title,
       run: () => navigate(`/projects/${p.slug}`),
     }));
@@ -118,7 +118,7 @@ const CommandPalette = ({ open, onOpenChange }) => {
     ];
 
     return [...sections, ...projectItems, ...quick];
-  }, [navigate, scrollTo]);
+  }, [navigate, repos, scrollTo]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

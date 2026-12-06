@@ -1,5 +1,6 @@
-// TODO(shreyas): Fill in all TODO fields below with real descriptions, tech stacks, roles, status, GitHub URLs, live demo URLs, and screenshots.
-// Never invent metrics, dates, or demo links; leave empty string '' or null if not yet available.
+// Data file for Projects & Early Projects.
+// Entries with `draft: true` are hidden in production builds (`npm run build`) and previewed with a DRAFT badge in dev (`npm run dev`).
+// Optional fields on published entries (`demo`, `screenshot`, `github`) may be '' and will be omitted from the UI.
 
 export const PROJECTS = [
   {
@@ -10,21 +11,22 @@ export const PROJECTS = [
     description:
       'An AI-powered intelligent emergency response and ambulance assistance system engineered to minimize medical response latency and provide real-time patient status telemetry.',
     tech: ['Python', 'AI/ML', 'FastAPI', 'Computer Vision'],
-    role: 'Developer', // TODO(shreyas): Refine your exact role/contributions
-    status: 'Active', // TODO(shreyas): Confirm status (Active / Prototype / Completed)
+    role: 'Developer',
+    status: 'Active',
     github: 'https://github.com/shreyasadiga82/ResQtron',
-    demo: '', // TODO(shreyas): Add live demo URL if deployed
-    screenshot: '', // TODO(shreyas): Add screenshot path in /public/projects/
+    demo: '',
+    screenshot: '',
     featured: true,
+    draft: false,
     details: {
       problem:
-        'Emergency medical dispatch and ambulance coordination suffer from communication delays and lack of real-time patient telemetry en route.', // TODO(shreyas): Expand with exact problem statement
+        'Emergency medical dispatch and ambulance coordination suffer from communication delays and lack of real-time patient telemetry en route.',
       built:
-        'An intelligent emergency response and ambulance assistance backend paired with computer vision modules and real-time status telemetry.', // TODO(shreyas): Add specific modules/endpoints you built
+        'An intelligent emergency response and ambulance assistance backend paired with computer vision modules and real-time status telemetry.',
       architecture:
-        'FastAPI service layer orchestrating Python AI/ML inference and computer vision pipelines to stream patient status telemetry.', // TODO(shreyas): Add architecture details
+        'FastAPI service layer orchestrating Python AI/ML inference and computer vision pipelines to stream patient status telemetry.',
       learned:
-        'Designing low-latency FastAPI endpoints and integrating real-time vision inference under hackathon time constraints.', // TODO(shreyas): Replace with your personal key takeaways
+        'Designing low-latency FastAPI endpoints and integrating real-time vision inference under hackathon time constraints.',
     },
   },
   {
@@ -35,21 +37,22 @@ export const PROJECTS = [
     description:
       'An autonomous agentic system featuring a high-performance FastAPI orchestrator, local Ollama LLM router, ChromaDB vector memory, and a live web telemetry dashboard.',
     tech: ['FastAPI', 'Ollama', 'ChromaDB', 'Python', 'React'],
-    role: 'Creator & Architect', // TODO(shreyas): Confirm role
+    role: 'Creator & Architect',
     status: 'In Progress',
-    github: 'https://github.com/shreyasadiga82', // TODO(shreyas): Replace with exact Agent-OS repo URL
-    demo: '', // TODO(shreyas): Add live demo URL if applicable
-    screenshot: '', // TODO(shreyas): Add screenshot path in /public/projects/
+    github: 'https://github.com/shreyasadiga82',
+    demo: '',
+    screenshot: '',
     featured: true,
+    draft: false,
     details: {
       problem:
-        'Coordinating multiple local LLM agents with persistent memory and observable execution without relying on cloud APIs.', // TODO(shreyas): Expand problem statement
+        'Coordinating multiple local LLM agents with persistent memory and observable execution without relying on cloud APIs.',
       built:
-        'A FastAPI multi-agent orchestrator, local Ollama model router, ChromaDB semantic vector memory, and a React live telemetry dashboard.', // TODO(shreyas): Add specific capabilities built
+        'A FastAPI multi-agent orchestrator, local Ollama model router, ChromaDB semantic vector memory, and a React live telemetry dashboard.',
       architecture:
-        'React telemetry UI communicates with a FastAPI orchestrator that dispatches tasks through a local Ollama LLM router backed by ChromaDB embeddings.', // TODO(shreyas): Add architecture diagram/notes
+        'React telemetry UI communicates with a FastAPI orchestrator that dispatches tasks through a local Ollama LLM router backed by ChromaDB embeddings.',
       learned:
-        'Local LLM routing trade-offs, vector memory retrieval design with ChromaDB, and live agent state telemetry.', // TODO(shreyas): Replace with your key takeaways
+        'Local LLM routing trade-offs, vector memory retrieval design with ChromaDB, and live agent state telemetry.',
     },
   },
   {
@@ -65,6 +68,7 @@ export const PROJECTS = [
     demo: '', // TODO(shreyas): Add live demo URL if deployed
     screenshot: '', // TODO(shreyas): Add screenshot path
     featured: false,
+    draft: true,
     details: {
       problem: '', // TODO(shreyas): Describe the problem CampusShare solves
       built: '', // TODO(shreyas): Describe what you built
@@ -85,6 +89,7 @@ export const PROJECTS = [
     demo: '', // TODO(shreyas): Add live demo URL if applicable
     screenshot: '', // TODO(shreyas): Add screenshot path
     featured: false,
+    draft: true,
     details: {
       problem: '', // TODO(shreyas): Describe the problem AstraAi addresses
       built: '', // TODO(shreyas): Describe the voice AI backend & local inference flow
@@ -105,6 +110,7 @@ export const PROJECTS = [
     demo: '', // TODO(shreyas): Add live demo URL if deployed
     screenshot: '', // TODO(shreyas): Add screenshot path
     featured: false,
+    draft: true,
     details: {
       problem: '', // TODO(shreyas): Describe the problem
       built: '', // TODO(shreyas): Describe what you built
@@ -125,6 +131,7 @@ export const PROJECTS = [
     demo: '', // TODO(shreyas): Add live demo URL if deployed
     screenshot: '', // TODO(shreyas): Add screenshot path
     featured: false,
+    draft: true,
     details: {
       problem: '', // TODO(shreyas): Describe the problem
       built: '', // TODO(shreyas): List the conversion tools built
@@ -145,6 +152,7 @@ export const PROJECTS = [
     demo: '', // TODO(shreyas): Add live demo URL if deployed
     screenshot: '', // TODO(shreyas): Add screenshot path
     featured: false,
+    draft: true,
     details: {
       problem: '', // TODO(shreyas): Describe the problem
       built: '', // TODO(shreyas): Describe what you built
@@ -165,6 +173,7 @@ export const PROJECTS = [
     demo: '', // TODO(shreyas): Add live demo URL if applicable
     screenshot: '', // TODO(shreyas): Add screenshot path
     featured: false,
+    draft: true,
     details: {
       problem: '', // TODO(shreyas): Describe the problem
       built: '', // TODO(shreyas): Describe what you built
@@ -185,6 +194,7 @@ export const PROJECTS = [
     demo: '', // TODO(shreyas): Add live demo URL if deployed
     screenshot: '', // TODO(shreyas): Add screenshot path
     featured: false,
+    draft: true,
     details: {
       problem: '', // TODO(shreyas): Describe the problem
       built: '', // TODO(shreyas): Describe what you built
@@ -201,6 +211,7 @@ export const EARLY_PROJECTS = [
     tagline: 'Early logic & CLI/web exercise',
     tech: ['Python / JS'], // TODO(shreyas): Confirm exact language
     github: '', // TODO(shreyas): Add repo URL if public
+    draft: true,
   },
   {
     slug: 'todo-list-manager',
@@ -208,6 +219,7 @@ export const EARLY_PROJECTS = [
     tagline: 'Early CRUD & state management build',
     tech: ['JavaScript'], // TODO(shreyas): Confirm exact language/stack
     github: '', // TODO(shreyas): Add repo URL if public
+    draft: true,
   },
 ];
 

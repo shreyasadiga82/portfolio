@@ -1907,6 +1907,29 @@ button {
   padding: calc(var(--header-height) + 2rem) var(--space-section-x) 4rem;
 }
 
+.draft-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255, 193, 7, 0.18);
+  color: #ffb703;
+  border: 1px solid rgba(255, 183, 3, 0.6);
+}
+
+.section--cream .draft-badge,
+.bg-topo .draft-badge,
+.now-strip .draft-badge {
+  background: rgba(26, 26, 24, 0.08);
+  color: #7c4d00;
+  border-color: rgba(124, 77, 0, 0.45);
+}
+
 /* Vault clue subtle markers */
 .vault-clue {
   position: absolute;

@@ -3,14 +3,18 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
 import { PROJECTS, EARLY_PROJECTS, PROJECT_CATEGORIES } from '../data/projects';
+import { filterPublished } from '../utils/visibility';
 
 const Projects = () => {
   const [activeCategory, setActiveCategory] = useState('All');
 
+  const visibleProjects = filterPublished(PROJECTS);
+  const visibleEarly = filterPublished(EARLY_PROJECTS);
+
   const filtered =
     activeCategory === 'All'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === activeCategory);
+      ? visibleProjects
+      : visibleProjects.filter((p) => p.category === activeCategory);
 
   const featured = filtered.filter((p) => p.featured);
   const standard = filtered.filter((p) => !p.featured);
@@ -36,7 +40,6 @@ const Projects = () => {
           </p>
         </motion.div>
 
-        {/* Category Filters */}
         <div className="projects-filter-bar" role="group" aria-label="Filter projects by category">
           {PROJECT_CATEGORIES.map((category) => (
             <button
@@ -86,11 +89,16 @@ const Projects = () => {
                     <div>
                       <div className="project-card-top">
                         <span className="project-tagline">{project.tagline}</span>
-                        {project.status && (
-                          <span className="project-status-pill" style={{ color: 'var(--lime)' }}>
-                            {project.status}
-                          </span>
-                        )}
+                        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                          {import.meta.env.DEV && project.draft && (
+                            <span className="draft-badge">DRAFT</span>
+                          )}
+                          {project.status && (
+                            <span className="project-status-pill" style={{ color: 'var(--lime)' }}>
+                              {project.status}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <h3 className="project-title">{project.title}</h3>
                       {project.role && (
@@ -105,16 +113,18 @@ const Projects = () => {
                           ROLE: {project.role}
                         </div>
                       )}
-                      <p className="project-desc">
-                        {project.description || 'Detailed case study notes coming soon.'}
-                      </p>
-                      <div className="project-tags">
-                        {project.tech.map((t) => (
-                          <span key={t} className="project-tag">
-                            {t}
-                          </span>
-                        ))}
-                      </div>
+                      {project.description && (
+                        <p className="project-desc">{project.description}</p>
+                      )}
+                      {project.tech?.length > 0 && (
+                        <div className="project-tags">
+                          {project.tech.map((t) => (
+                            <span key={t} className="project-tag">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="project-actions">
@@ -168,33 +178,42 @@ const Projects = () => {
                     <div>
                       <div className="project-card-top">
                         <span className="project-tagline">{project.category}</span>
-                        {project.status && (
-                          <span className="project-status-pill">{project.status}</span>
-                        )}
+                        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                          {import.meta.env.DEV && project.draft && (
+                            <span className="draft-badge">DRAFT</span>
+                          )}
+                          {project.status && (
+                            <span className="project-status-pill">{project.status}</span>
+                          )}
+                        </div>
                       </div>
                       <h3 className="project-title" style={{ fontSize: 'clamp(1.2rem, 2vw, 1.5rem)' }}>
                         {project.title}
                       </h3>
-                      <p
-                        style={{
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '0.76rem',
-                          color: 'var(--text-muted)',
-                          marginBottom: '0.65rem',
-                        }}
-                      >
-                        {project.tagline}
-                      </p>
-                      <p className="project-desc">
-                        {project.description || 'Detailed write-up and architecture notes coming soon.'}
-                      </p>
-                      <div className="project-tags">
-                        {project.tech.map((t) => (
-                          <span key={t} className="project-tag">
-                            {t}
-                          </span>
-                        ))}
-                      </div>
+                      {project.tagline && (
+                        <p
+                          style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '0.76rem',
+                            color: 'var(--text-muted)',
+                            marginBottom: '0.65rem',
+                          }}
+                        >
+                          {project.tagline}
+                        </p>
+                      )}
+                      {project.description && (
+                        <p className="project-desc">{project.description}</p>
+                      )}
+                      {project.tech?.length > 0 && (
+                        <div className="project-tags">
+                          {project.tech.map((t) => (
+                            <span key={t} className="project-tag">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="project-actions">
@@ -234,42 +253,51 @@ const Projects = () => {
           </>
         )}
 
-        {/* Early Projects row */}
-        <div className="early-projects-wrap">
-          <div className="early-projects-label">EARLY PROJECTS</div>
-          <div className="early-projects-row">
-            {EARLY_PROJECTS.map((ep) => (
-              <div key={ep.slug} className="early-project-pill">
-                <div>
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-display)',
-                      fontWeight: 800,
-                      fontSize: '0.98rem',
-                      color: 'var(--dark)',
-                    }}
-                  >
-                    {ep.title}
+        {visibleEarly.length > 0 && (
+          <div className="early-projects-wrap">
+            <div className="early-projects-label">EARLY PROJECTS</div>
+            <div className="early-projects-row">
+              {visibleEarly.map((ep) => (
+                <div key={ep.slug} className="early-project-pill">
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        fontFamily: 'var(--font-display)',
+                        fontWeight: 800,
+                        fontSize: '0.98rem',
+                        color: 'var(--dark)',
+                      }}
+                    >
+                      <span>{ep.title}</span>
+                      {import.meta.env.DEV && ep.draft && (
+                        <span className="draft-badge">DRAFT</span>
+                      )}
+                    </div>
+                    {ep.tagline && (
+                      <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                        {ep.tagline}
+                      </div>
+                    )}
                   </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    {ep.tagline}
-                  </div>
+                  {ep.github && (
+                    <a
+                      href={ep.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-link"
+                      aria-label={`${ep.title} on GitHub`}
+                    >
+                      <FaGithub aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
-                {ep.github && (
-                  <a
-                    href={ep.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-link"
-                    aria-label={`${ep.title} on GitHub`}
-                  >
-                    <FaGithub aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

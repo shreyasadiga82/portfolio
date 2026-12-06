@@ -1,7 +1,11 @@
 import React from 'react';
 import { NOW_ITEMS } from '../data/now';
+import { filterPublished } from '../utils/visibility';
 
 const NowStrip = () => {
+  const visibleItems = filterPublished(NOW_ITEMS);
+  if (visibleItems.length === 0) return null;
+
   return (
     <section id="now" className="now-strip" aria-labelledby="now-heading">
       <div className="section-inner section-inner--wide">
@@ -30,11 +34,26 @@ const NowStrip = () => {
         </div>
 
         <div className="now-grid">
-          {NOW_ITEMS.map((item) => (
+          {visibleItems.map((item) => (
             <article key={item.label} className="now-card">
-              <div className="now-card-label">{item.label}</div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.5rem',
+                  marginBottom: '0.35rem',
+                }}
+              >
+                <div className="now-card-label" style={{ marginBottom: 0 }}>
+                  {item.label}
+                </div>
+                {import.meta.env.DEV && item.draft && (
+                  <span className="draft-badge">DRAFT</span>
+                )}
+              </div>
               <h3 className="now-card-title">{item.title}</h3>
-              <p className="now-card-detail">{item.detail}</p>
+              {item.detail && <p className="now-card-detail">{item.detail}</p>}
             </article>
           ))}
         </div>

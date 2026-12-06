@@ -2,6 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PROFILE } from '../data/profile';
 import { PROJECTS } from '../data/projects';
+import { HACKATHONS } from '../data/hackathons';
+import { NOW_ITEMS } from '../data/now';
+import { filterPublished } from '../utils/visibility';
 import { useSmoothScroll } from '../context/SmoothScrollProvider';
 
 const CommandPalette = ({ open, onOpenChange }) => {
@@ -42,22 +45,30 @@ const CommandPalette = ({ open, onOpenChange }) => {
   }, [open, lockScroll, unlockScroll]);
 
   const actions = useMemo(() => {
+    const visibleProjects = filterPublished(PROJECTS);
+    const hasNow = filterPublished(NOW_ITEMS).length > 0;
+    const hasHackathons = filterPublished(HACKATHONS).length > 0;
+
     const sections = [
       { id: 'sec-hero', group: 'Section', label: 'Jump to Home', run: () => scrollTo('#hero') },
       { id: 'sec-about', group: 'Section', label: 'Jump to About', run: () => scrollTo('#about') },
       { id: 'sec-skills', group: 'Section', label: 'Jump to Skills', run: () => scrollTo('#skills') },
       { id: 'sec-projects', group: 'Section', label: 'Jump to Projects', run: () => scrollTo('#projects') },
-      { id: 'sec-now', group: 'Section', label: 'Jump to Now', run: () => scrollTo('#now') },
+      ...(hasNow
+        ? [{ id: 'sec-now', group: 'Section', label: 'Jump to Now', run: () => scrollTo('#now') }]
+        : []),
       { id: 'sec-github', group: 'Section', label: 'Jump to GitHub Activity', run: () => scrollTo('#github') },
-      { id: 'sec-hackathons', group: 'Section', label: 'Jump to Hackathons', run: () => scrollTo('#hackathons') },
+      ...(hasHackathons
+        ? [{ id: 'sec-hackathons', group: 'Section', label: 'Jump to Hackathons', run: () => scrollTo('#hackathons') }]
+        : []),
       { id: 'sec-education', group: 'Section', label: 'Jump to Education', run: () => scrollTo('#education') },
       { id: 'sec-contact', group: 'Section', label: 'Jump to Contact', run: () => scrollTo('#contact') },
     ];
 
-    const projectItems = PROJECTS.map((p) => ({
+    const projectItems = visibleProjects.map((p) => ({
       id: `proj-${p.slug}`,
-      group: 'Project',
-      label: `${p.title} — ${p.tagline}`,
+      group: p.draft ? 'Project (Draft)' : 'Project',
+      label: p.tagline ? `${p.title} — ${p.tagline}` : p.title,
       run: () => navigate(`/projects/${p.slug}`),
     }));
 

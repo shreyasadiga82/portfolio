@@ -1,5 +1,5 @@
-// TODO(shreyas): Fill in project/stack details for DevHack 3.0, CodeHack India 2026, and SIH 2026.
-// Keep this factual — do not add placement or award claims unless verified.
+// Data file for Hackathons & Events.
+// Entries with `draft: true` are hidden in production builds (`npm run build`) and previewed with a DRAFT badge in dev (`npm run dev`).
 
 export const HACKATHONS = [
   {
@@ -10,6 +10,7 @@ export const HACKATHONS = [
     team: 'Team PLOT TWIST',
     project: '', // TODO(shreyas): Add project built
     stack: '', // TODO(shreyas): Add tech stack used
+    draft: true,
   },
   {
     id: 'sih-2026',
@@ -19,6 +20,7 @@ export const HACKATHONS = [
     team: '', // TODO(shreyas): Add team name
     project: '', // TODO(shreyas): Add problem statement / project built
     stack: '', // TODO(shreyas): Add tech stack used
+    draft: true,
   },
   {
     id: 'devhack-3',
@@ -28,6 +30,7 @@ export const HACKATHONS = [
     team: '', // TODO(shreyas): Add team name
     project: '', // TODO(shreyas): Add project built
     stack: '', // TODO(shreyas): Add tech stack used
+    draft: true,
   },
   {
     id: 'vishwakarma-26',
@@ -37,6 +40,7 @@ export const HACKATHONS = [
     team: 'Team "The Hack Stackers"',
     project: 'ResQTron — AI Emergency Response System',
     stack: 'Python + AI/ML + Real-Time Telemetry',
+    draft: false,
   },
   {
     id: 'msruas-2025',
@@ -46,5 +50,6 @@ export const HACKATHONS = [
     team: 'Team "ideaX"',
     project: 'College event management system with real-time notifications and scheduling',
     stack: 'HTML + CSS + JavaScript + React + Firebase + SMS API',
+    draft: false,
   },
 ];

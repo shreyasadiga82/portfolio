@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-
-// TODO(shreyas): Replace with actual birthday in MM-DD format
-const BIRTHDAY = '05-15';
+import { PROFILE } from '../data/profile';
 
 const TimeBasedSecrets = () => {
   const [timeEffect, setTimeEffect] = useState(null);
@@ -15,7 +13,7 @@ const TimeBasedSecrets = () => {
       const day = now.getDate();
       const dateString = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-      if (dateString === BIRTHDAY) {
+      if (dateString === PROFILE.birthdayMMDD) {
         setTimeEffect('birthday');
         return;
       }

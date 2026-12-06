@@ -42,6 +42,22 @@ npm run lint     # Run oxlint
     └── main.jsx           # Application entry point
 ```
 
+## Publishing Checklist
+
+Draft entries (`draft: true`) are visible in `npm run dev` with a **DRAFT** badge so you can preview them locally, and completely hidden from the UI, Command Palette, routes, and `sitemap.xml` in production builds (`npm run build`).
+
+1. **Un-drafting a project, hackathon, or Now-strip item:**
+   - Open the relevant file in `src/data/` (`projects.js`, `hackathons.js`, or `now.js`).
+   - Fill in every required field (`title`, `description`, `details` for projects; `title` and `project` for hackathons; `title` and `detail` for Now items) and remove any `TODO` text.
+   - Remove `draft: true` (or set `draft: false`).
+   - If publishing a new project, also add its `/projects/<slug>` URL to `public/sitemap.xml`.
+2. **How the `prebuild` guard works:**
+   - Running `npm run build` automatically executes `scripts/check-placeholders.js` (`prebuild`).
+   - It fails the build if any non-draft entry contains `"TODO"` (case-insensitive) or has an empty required field, or if `public/sitemap.xml` still references a draft project slug.
+3. **Adding your resume:**
+   - Save your PDF at `public/resume.pdf`.
+   - `vite.config.js` checks for `public/resume.pdf` at build time via `__HAS_RESUME__`: when missing, the Hero, Command Palette, and Victory modal show `"RESUME (COMING SOON)"`; when present, they automatically switch to direct download links.
+
 ## Easter Eggs (Spoiler-Light)
 
 The site hides a multi-part interactive easter egg system if you look closely:

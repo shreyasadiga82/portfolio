@@ -21,4 +21,5 @@ export const PROFILE = {
   resumeUrl: '/resume.pdf',
   hasResume: typeof __HAS_RESUME__ !== 'undefined' ? __HAS_RESUME__ : false,
   heroAltPortrait: null, // TODO(shreyas): Optional alternate portrait path in /public
+  birthdayMMDD: '05-15', // TODO(shreyas): set real MM-DD
 };

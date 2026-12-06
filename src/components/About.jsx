@@ -70,8 +70,8 @@ const About = () => {
             <p className="about-bio">
               I am a 2nd-year student at {PROFILE.university}, Bangalore,
               pursuing a {PROFILE.degree} ({PROFILE.batch}). I focus on shipping
-              practical AI/ML systems, local LLM tooling, and full-stack web products—currently
-              building Agent-OS, an autonomous multi-agent operating system.
+              practical AI/ML systems, full-stack web apps, and hardware-software prototypes—currently
+              building an agentic AI project with local LLMs.
             </p>
 
             <div className="about-stats">

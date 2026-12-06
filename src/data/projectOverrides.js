@@ -4,21 +4,22 @@
 export const PROJECT_OVERRIDES = {
   ResQtron: {
     title: 'ResQTron',
-    tagline: 'AI-Powered Emergency Response',
+    tagline: 'AI Emergency Ambulance Response Platform',
     category: 'AI-ML',
     role: 'Developer',
     rank: 1,
+    demo: 'https://resqtron.surge.sh',
     description:
-      'An AI-powered intelligent emergency response and ambulance assistance system engineered to minimize medical response latency and provide real-time patient status telemetry.',
+      'Built and deployed a live AI emergency ambulance response platform (resqtron.surge.sh) for Vishwakarma\'26, minimizing response latency and streaming patient status telemetry.',
     details: {
       problem:
         'Emergency medical dispatch and ambulance coordination suffer from communication delays and lack of real-time patient telemetry en route.',
       built:
-        'An intelligent emergency response and ambulance assistance backend paired with computer vision modules and real-time status telemetry.',
+        'Built and deployed a live emergency-response platform (resqtron.surge.sh); produced the pitch deck and project write-ups.',
       architecture:
-        'FastAPI service layer orchestrating Python AI/ML inference and computer vision pipelines to stream patient status telemetry.',
+        'Web frontend paired with an intelligent emergency response and ambulance assistance telemetry backend.',
       learned:
-        'Designing low-latency FastAPI endpoints and integrating real-time vision inference under hackathon time constraints.',
+        'Shipping and deploying a live emergency-response web prototype under hackathon time constraints.',
     },
   },
   'Agent-OS': {
@@ -40,21 +41,60 @@ export const PROJECT_OVERRIDES = {
         'Local LLM routing trade-offs, vector memory retrieval design with ChromaDB, and live agent state telemetry.',
     },
   },
+  laplink: {
+    title: 'LapLink',
+    tagline: 'Private Remote Laptop Access',
+    category: 'Tools',
+    description:
+      'Custom-built system to control a laptop remotely from a phone or tablet over mobile data using WebRTC and GPU-accelerated H.264 (NVIDIA NVENC) via GStreamer, with no third-party remote-desktop or VPN software.',
+    details: {
+      problem:
+        'Accessing a Windows laptop remotely over mobile data without relying on third-party remote-desktop services or VPN overhead.',
+      built:
+        'Custom-built remote control system streaming low-latency, high-FPS video and input directly between owner devices.',
+      architecture:
+        'WebRTC media transport paired with GPU-accelerated H.264 encoding (NVIDIA NVENC) via GStreamer.',
+      learned:
+        'Low-latency WebRTC signaling, GStreamer hardware-accelerated encoding pipelines, and private device-to-device streaming.',
+    },
+  },
   campus_e_marketplace: {
     title: 'Campus e-Marketplace',
     category: 'Full-stack',
   },
   smart_attendance: {
-    title: 'Smart Attendance System',
+    title: 'Smart Face Recognition Attendance System',
+    tagline: 'Biometric PWA & Raspberry Pi Attendance',
     category: 'AI-ML',
+    description:
+      'Mobile-friendly PWA with face recognition (OpenCV / deep learning), FastAPI backend, SQLite, Raspberry Pi hardware integration, and WhatsApp/email notifications.',
+    details: {
+      problem:
+        'Manual classroom attendance is slow and error-prone without automated identity verification.',
+      built:
+        'Mobile-friendly PWA with face recognition, Raspberry Pi hardware integration, SQLite storage, and WhatsApp/email notifications.',
+      architecture:
+        'FastAPI backend with WebSocket streaming and OpenCV face recognition connected to a React PWA and Raspberry Pi 3 hardware.',
+      learned:
+        'Integrating edge hardware (Raspberry Pi) with real-time computer vision and automated notification delivery.',
+    },
   },
   NebulaRelay: {
-    title: 'Nebula Relay: The Last Signal',
+    title: 'NebulaRelay: Drift Core',
+    tagline: '2D Space Courier Game (Unity 6)',
     category: 'Tools',
-  },
-  laplink: {
-    title: 'LapLink',
-    category: 'Tools',
+    description:
+      'Zero-gravity 2D sci-fi courier game built in Unity 6 (C#, URP 2D) featuring 10 sectors, 40 missions, 4 difficulty modes, checkpoint gates, asteroid hazards, soft-docking, and an automated test suite (48/48 passing).',
+    details: {
+      problem:
+        'Designing responsive zero-gravity physics and repeatable mission structure in a 2D space courier simulator.',
+      built:
+        'Zero-gravity 2D courier game in Unity 6 across 10 sectors, 40 missions, and 4 difficulty modes with an automated test suite (48/48 passing).',
+      architecture:
+        'Unity 6 LTS with URP 2D rendering and modular C# physics, mission progression, and automated test suites.',
+      learned:
+        '2D orbital physics tuning, URP rendering in Unity 6, and maintaining automated gameplay test coverage.',
+    },
   },
   'todo-list-using-python-': {
     title: 'CLI To-Do List Manager',

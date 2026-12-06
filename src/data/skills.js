@@ -1,84 +1,52 @@
 export const SKILL_GROUPS = [
   {
-    category: 'AI/ML & LLMs',
-    description: 'Local inference, vector retrieval, and vision pipelines.',
-    items: [
-      {
-        name: 'Ollama & LLMs',
-        projects: ['Agent-OS'],
-      },
-      {
-        name: 'ChromaDB',
-        projects: ['Agent-OS'],
-      },
-      {
-        name: 'Computer Vision',
-        projects: ['ResQTron', 'Smart Attendance System'],
-      },
-    ],
-  },
-  {
-    category: 'Backend',
-    description: 'APIs, real-time telemetry, and service orchestration.',
-    items: [
-      {
-        name: 'FastAPI',
-        projects: ['ResQTron', 'Smart Attendance System', 'Agent-OS'],
-      },
-      {
-        name: 'REST APIs',
-        projects: ['ResQTron', 'Smart Attendance System', 'Campus e-Marketplace'],
-      },
-      {
-        name: 'Firebase',
-        projects: ['MSRUAS Tech Hackathon 2025'],
-      },
-    ],
-  },
-  {
-    category: 'Frontend',
-    description: 'Responsive interfaces, dashboards, and client-side tools.',
-    items: [
-      {
-        name: 'React',
-        projects: ['Smart Attendance System', 'Portfolio', 'MSRUAS Tech Hackathon 2025'],
-      },
-      {
-        name: 'HTML / CSS',
-        projects: ['ResQTron', 'LapLink', 'Portfolio'],
-      },
-    ],
-  },
-  {
     category: 'Languages',
-    description: 'Core programming languages across systems, web, and ML.',
+    description: 'Core programming languages across AI, systems, and web.',
     items: [
-      {
-        name: 'Python',
-        projects: ['ResQTron', 'Smart Attendance System', 'LapLink'],
-      },
-      {
-        name: 'TypeScript',
-        projects: ['Campus e-Marketplace', 'Smart Attendance System', 'LapLink'],
-      },
-      {
-        name: 'JavaScript',
-        projects: ['ResQTron', 'Campus e-Marketplace', 'Portfolio'],
-      },
-      {
-        name: 'C / C++',
-        projects: ['Systems & DSA Coursework'],
-      },
+      { name: 'Python', projects: ['ResQTron', 'Smart Attendance System', 'LapLink'] },
+      { name: 'TypeScript', projects: ['Campus e-Marketplace', 'Smart Attendance System', 'LapLink'] },
+      { name: 'JavaScript', projects: ['ResQTron', 'Campus e-Marketplace', 'GeM Bid Compliance (SIH)'] },
+      { name: 'C', projects: ['Embedded & Systems Coursework'] },
+      { name: 'HTML / CSS', projects: ['ResQTron', 'LapLink'] },
+      { name: 'SQL', projects: ['Smart Attendance System (SQLite)'] },
     ],
   },
   {
-    category: 'Tools',
-    description: 'Version control, deployment, and developer workflows.',
+    category: 'Frameworks & Tools',
+    description: 'Full-stack frameworks, UI libraries, and developer tooling.',
     items: [
-      {
-        name: 'Git & GitHub',
-        projects: ['All Repositories'],
-      },
+      { name: 'React & Next.js', projects: ['Smart Attendance System', 'Campus e-Marketplace'] },
+      { name: 'FastAPI', projects: ['Smart Attendance System', 'GeM Bid Compliance (SIH)', 'ResQTron'] },
+      { name: 'Vite & Tailwind CSS', projects: ['Portfolio', 'Web Applications'] },
+      { name: 'Supabase', projects: ['Campus e-Marketplace'] },
+      { name: 'Framer Motion & Git/GitHub', projects: ['Portfolio', 'All Repositories'] },
+    ],
+  },
+  {
+    category: 'AI / ML',
+    description: 'Local LLM inference, vision pipelines, and applied ML.',
+    items: [
+      { name: 'Ollama (Local LLM Inference)', projects: ['Local Agentic AI Workflows'] },
+      { name: 'LLM Integration', projects: ['GeM Bid Compliance (SIH)', 'Local Agentic Workflows'] },
+      { name: 'OpenCV & face_recognition', projects: ['Smart Attendance System', 'ResQTron'] },
+    ],
+  },
+  {
+    category: 'Hardware',
+    description: 'Embedded prototyping and hardware-software integration.',
+    items: [
+      { name: 'Raspberry Pi', projects: ['Smart Attendance System'] },
+      { name: 'Arduino & ESP32', projects: ['Embedded & IoT Prototypes'] },
+      { name: 'Sensors & RFID', projects: ['Hardware-Software Prototypes'] },
+    ],
+  },
+  {
+    category: 'Deployment',
+    description: 'Hosting, authentication, and payment integrations.',
+    items: [
+      { name: 'Netlify & Vercel', projects: ['Portfolio', 'Campus e-Marketplace'] },
+      { name: 'Supabase Auth & Google OAuth', projects: ['Campus e-Marketplace'] },
+      { name: 'Razorpay', projects: ['Web Integration'] },
     ],
   },
 ];

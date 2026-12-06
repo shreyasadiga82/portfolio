@@ -33,7 +33,23 @@ const Education = () => {
             >
               <div className="edu-main">
                 <h3 className="edu-degree">{edu.degree}</h3>
-                <p className="edu-institution">{edu.institution}</p>
+                <p className="edu-institution">
+                  {edu.institution}
+                  {edu.location ? ` · ${edu.location}` : ''}
+                </p>
+                {edu.grade && (
+                  <p
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.76rem',
+                      fontWeight: 700,
+                      color: 'var(--dark)',
+                      marginTop: '0.3rem',
+                    }}
+                  >
+                    {edu.grade}
+                  </p>
+                )}
               </div>
 
               <div className="edu-meta">

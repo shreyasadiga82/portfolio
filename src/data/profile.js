@@ -4,6 +4,10 @@ export const PROFILE = {
   name: 'Shreyas Adiga',
   shortMark: 'SA',
   handle: 'SA82',
+  roleTitle: 'AI/ML & Full-Stack Student Developer',
+  resumeHeadline: 'AI/ML Undergraduate | Full-Stack Developer | Hardware-Software Builder',
+  summary:
+    "AI/ML undergraduate who ships end to end: AI-powered products, full-stack web apps and hardware-software prototypes. Hackathon builder (Smart India Hackathon, Vishwakarma'26) comfortable across Python, TypeScript/JavaScript, Next.js, local LLM inference and embedded devices.",
   degree: 'B.Tech in AI / ML',
   university: 'M.S. Ramaiah University of Applied Sciences',
   universityShort: 'MSRUAS Bangalore',

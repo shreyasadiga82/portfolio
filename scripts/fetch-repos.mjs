@@ -206,9 +206,14 @@ async function main() {
       );
     }
   } catch (err) {
-    console.warn(`[fetch-repos] Warning: ${err.message}`);
+    console.warn('WARNING: USING STALE SNAPSHOT (rate limited), set GITHUB_TOKEN');
+    console.warn(`[fetch-repos] Cause: ${err.message}`);
     if (fs.existsSync(snapshotPath)) {
       const existing = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+      const hiddenSet = new Set(
+        (PROJECTS_CONFIG.hiddenRepos || []).map((n) => n.toLowerCase())
+      );
+
       const reapplied = (existing.repos || []).map((repo) => {
         const override = PROJECT_OVERRIDES[repo.name] || null;
         return {
@@ -219,32 +224,48 @@ async function main() {
           role: override?.role || repo.role || '',
           details: override?.details || repo.details || null,
           rank: typeof override?.rank === 'number' ? override.rank : null,
-          description: repo.repoDescription || override?.description || repo.description || '',
+          description:
+            override?.description || repo.repoDescription || repo.description || '',
           homepage: override?.demo || repo.homepage || '',
           image: override?.screenshot || repo.image || '',
         };
       });
+
+      const newlyExcluded = reapplied
+        .filter((r) => hiddenSet.has(r.name.toLowerCase()))
+        .map((r) => ({ name: r.name, reason: 'hiddenRepos' }));
+
+      const mergedExcluded = [
+        ...(existing.excludedStructural || []).filter(
+          (e) => !newlyExcluded.some((n) => n.name.toLowerCase() === e.name.toLowerCase())
+        ),
+        ...newlyExcluded,
+      ];
+
       const { ranked, hiddenLowQuality } = rankRepos(reapplied, PROJECTS_CONFIG);
       const updated = {
         ...existing,
+        excludedStructural: mergedExcluded,
         repos: ranked,
-        hiddenLowQuality:
-          hiddenLowQuality.length > 0
-            ? hiddenLowQuality.map((r) => ({
-                name: r.name,
-                score: r.score,
-                size: r.size,
-              }))
-            : existing.hiddenLowQuality || [],
+        hiddenLowQuality: hiddenLowQuality.map((r) => ({
+          name: r.name,
+          score: r.score,
+          size: r.size,
+        })),
       };
       fs.writeFileSync(snapshotPath, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
       writeSitemap(ranked);
       console.warn(
-        `[fetch-repos] Using committed snapshot (${ranked.length} published, ${hiddenLowQuality.length} hidden low-score, timestamp ${existing.generatedAt || 'unknown'}).`
+        `[fetch-repos] Using committed snapshot (${ranked.length} published, ${mergedExcluded.length} excluded, ${hiddenLowQuality.length} hidden low-score, timestamp ${existing.generatedAt || 'unknown'}).`
       );
       for (const r of ranked) {
         console.log(
           `  - #${ranked.indexOf(r) + 1} ${r.name} ("${r.title}") | score=${r.score}${r.rank !== null ? ` [rank=${r.rank}]` : ''}${r.isFeatured ? ' [PINNED/FEATURED]' : ''} | cat=${r.category}`
+        );
+      }
+      if (hiddenLowQuality.length > 0) {
+        console.log(
+          `  Hidden (low score < ${PROJECTS_CONFIG.minScoreThreshold}): ${hiddenLowQuality.map((r) => `${r.name}(${r.score})`).join(', ')}`
         );
       }
       return;

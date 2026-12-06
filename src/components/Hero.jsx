@@ -49,7 +49,7 @@ const Hero = () => {
           </h1>
           <p className="hero-lead">
             2nd-year B.Tech AI/ML student at {PROFILE.universityShort} (batch {PROFILE.batch}).
-            Shipping local LLM systems, autonomous multi-agent backends, and fast full-stack web apps.
+            Shipping AI-powered products, full-stack web apps, and hardware-software prototypes.
           </p>
           <div className="hero-ctas">
             <a
@@ -92,7 +92,7 @@ const Hero = () => {
               <source srcSet="/shreyas_portrait.webp" type="image/webp" />
               <img
                 src="/shreyas_portrait.png"
-                alt="Shreyas Adiga, AI/ML and Full-Stack student engineer"
+                alt="Shreyas Adiga, AI/ML and Full-Stack Student Developer"
                 width={754}
                 height={746}
                 fetchPriority="high"

@@ -228,11 +228,14 @@ async function main() {
       const updated = {
         ...existing,
         repos: ranked,
-        hiddenLowQuality: hiddenLowQuality.map((r) => ({
-          name: r.name,
-          score: r.score,
-          size: r.size,
-        })),
+        hiddenLowQuality:
+          hiddenLowQuality.length > 0
+            ? hiddenLowQuality.map((r) => ({
+                name: r.name,
+                score: r.score,
+                size: r.size,
+              }))
+            : existing.hiddenLowQuality || [],
       };
       fs.writeFileSync(snapshotPath, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
       writeSitemap(ranked);

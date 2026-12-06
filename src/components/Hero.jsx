@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { useSmoothScroll } from '../context/SmoothScrollProvider';
 
 const Hero = () => {
   const [time, setTime] = useState('');
+  const [introDone, setIntroDone] = useState(false);
+  const { reducedMotion } = useSmoothScroll();
 
   useEffect(() => {
     const updateTime = () => {
@@ -15,20 +18,19 @@ const Hero = () => {
     return () => clearInterval(timer);
   }, []);
   const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 1000], [0, 200]);
+  const parallaxY = useTransform(scrollY, [0, 1000], [0, 200]);
 
   return (
     <section
       id="hero"
-      className="bg-topo"
+      className="bg-topo full-svh"
       style={{
         position: 'relative',
-        minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        overflow: 'hidden',
+        overflowX: 'clip',
         paddingTop: '6rem',
       }}
     >
@@ -50,8 +52,7 @@ const Hero = () => {
           textTransform: 'uppercase',
           letterSpacing: '0.12em',
           color: '#1a1a18',
-          background: 'rgba(232, 228, 223, 0.6)',
-          backdropFilter: 'blur(8px)',
+          background: 'rgba(232, 228, 223, 0.92)',
           lineHeight: 1.6,
         }}
       >
@@ -70,13 +71,15 @@ const Hero = () => {
         initial={{ opacity: 0, scale: 0.95, y: 40 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+        onAnimationComplete={() => setIntroDone(true)}
         style={{
           position: 'relative',
           zIndex: 5,
           width: 'clamp(280px, 40vw, 550px)',
           marginTop: 'auto',
           cursor: 'pointer',
-          y: y, // Parallax effect
+          y: reducedMotion ? 0 : parallaxY,
+          willChange: introDone ? 'auto' : 'transform',
         }}
       >
         <div style={{ position: 'relative', width: '100%', height: 'auto', overflow: 'hidden' }} className="hero-image-container">

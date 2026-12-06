@@ -5,12 +5,11 @@ const About = () => {
   return (
     <section
       id="about"
-      className="bg-topo"
+      className="bg-topo full-svh"
       style={{
         position: 'relative',
         padding: 'clamp(4rem, 8vw, 8rem) clamp(2rem, 5vw, 4rem)',
-        minHeight: '100vh',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}
     >
       <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative' }}>
@@ -38,7 +37,7 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, margin: '-10% 0px' }}
             transition={{ duration: 0.8 }}
             style={{
               gridColumn: '7 / 13',
@@ -74,7 +73,7 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, margin: '-10% 0px' }}
             transition={{ duration: 0.7, delay: 0.1 }}
             style={{ gridColumn: '2 / 6', gridRow: '1' }}
           >
@@ -116,7 +115,7 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, clipPath: 'inset(100% 0 0 0)' }}
             whileInView={{ opacity: 1, clipPath: 'inset(0% 0 0 0)' }}
-            viewport={{ once: true, margin: "-100px" }}
+            viewport={{ once: true, margin: '-10% 0px' }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
             style={{
               flex: '1 1 400px',
@@ -191,7 +190,7 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, margin: '-10% 0px' }}
             transition={{ duration: 0.8, delay: 0.4 }}
             style={{
               gridColumn: '7 / 13',

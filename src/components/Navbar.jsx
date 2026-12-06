@@ -1,15 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSmoothScroll } from '../context/SmoothScrollProvider';
+import { useEasterEggActions } from '../context/EasterEggProvider';
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { scrollTo, lockScroll, unlockScroll } = useSmoothScroll();
+  const { incrementLogoClick } = useEasterEggActions();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener('scroll', onScroll);
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 60);
+          ticking = false;
+        });
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (menuOpen) {
+      lockScroll('mobile-menu');
+    } else {
+      unlockScroll('mobile-menu');
+    }
+    return () => unlockScroll('mobile-menu');
+  }, [menuOpen, lockScroll, unlockScroll]);
+
+  const handleAnchor = (e, href) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    scrollTo(href);
+  };
 
   const navLinks = [
     { label: 'HOME', href: '#hero' },
@@ -35,11 +64,18 @@ const Navbar = () => {
           padding: '1.5rem 2.5rem',
           transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
           background: scrolled ? 'rgba(232, 228, 223, 0.85)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(12px)' : 'none',
+          backdropFilter: scrolled ? 'blur(8px)' : 'none',
         }}
       >
         {/* Logo — top left, like "LANDO NORRIS" */}
-        <a href="#hero" style={{ textDecoration: 'none' }}>
+        <a
+          href="#hero"
+          onClick={(e) => {
+            incrementLogoClick();
+            handleAnchor(e, '#hero');
+          }}
+          style={{ textDecoration: 'none' }}
+        >
           <div style={{ lineHeight: 1 }}>
             <div style={{
               fontFamily: "'Outfit', sans-serif",
@@ -69,6 +105,7 @@ const Navbar = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <a
             href="#contact"
+            onClick={(e) => handleAnchor(e, '#contact')}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
               background: '#d2ff00', color: '#1a1a18',
@@ -148,7 +185,7 @@ const Navbar = () => {
                   <motion.a
                     key={link.label}
                     href={link.href}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={(e) => handleAnchor(e, link.href)}
                     initial={{ opacity: 0, x: 40 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.15 + i * 0.06, duration: 0.5 }}

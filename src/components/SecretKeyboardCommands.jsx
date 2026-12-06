@@ -1,214 +1,151 @@
-import React, { useEffect } from 'react';
-import { useEasterEgg } from '../context/EasterEggProvider';
+import React, { useEffect, useState, useCallback } from 'react';
+import { useSmoothScroll } from '../context/SmoothScrollProvider';
 
 const SecretKeyboardCommands = () => {
-  const { modifierKeys } = useEasterEgg();
+  const [modalMode, setModalMode] = useState(null); // null | 'notes' | 'upcoming'
+  const { lockScroll, unlockScroll } = useSmoothScroll();
+
+  const closeModal = useCallback(() => setModalMode(null), []);
+
+  useEffect(() => {
+    if (modalMode) {
+      lockScroll('secret-commands');
+    } else {
+      unlockScroll('secret-commands');
+    }
+    return () => unlockScroll('secret-commands');
+  }, [modalMode, lockScroll, unlockScroll]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Check for Ctrl+Shift+G (Developer Notes)
-      if (modifierKeys.ctrl && modifierKeys.shift && !modifierKeys.alt && !modifierKeys.meta && e.key.toLowerCase() === 'g') {
-        e.preventDefault();
-        showDeveloperNotes();
-      }
-
-      // Check for Ctrl+Shift+P (Unfinished Projects)
-      if (modifierKeys.ctrl && modifierKeys.shift && !modifierKeys.alt && !modifierKeys.meta && e.key.toLowerCase() === 'p') {
-        e.preventDefault();
-        showUnfinishedProjects();
+      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'g') {
+          e.preventDefault();
+          setModalMode((prev) => (prev === 'notes' ? null : 'notes'));
+        } else if (key === 'p') {
+          e.preventDefault();
+          setModalMode((prev) => (prev === 'upcoming' ? null : 'upcoming'));
+        }
+      } else if (e.key === 'Escape' && modalMode) {
+        setModalMode(null);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [modifierKeys]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modalMode]);
 
-  const showDeveloperNotes = () => {
-    // Create modal backdrop
-    const backdrop = document.createElement('div');
-    backdrop.style.position = 'fixed';
-    backdrop.style.top = '0';
-    backdrop.style.left = '0';
-    backdrop.style.width = '100%';
-    backdrop.style.height = '100%';
-    backdrop.style.background = 'rgba(0, 0, 0, 0.8)';
-    backdrop.style.display = 'flex';
-    backdrop.style.alignItems = 'center';
-    backdrop.style.justifyContent = 'center';
-    backdrop.style.zIndex = '10000';
-    backdrop.style.cursor = 'pointer';
-    backdrop.onClick = hideModal;
+  if (!modalMode) return null;
 
-    // Create modal content
-    const modal = document.createElement('div');
-    modal.style.background = 'rgba(26, 26, 24, 0.95)';
-    modal.style.border = '1px solid rgba(210, 255, 0, 0.3)';
-    modal.style.borderRadius = '12px';
-    modal.style.padding = '32px';
-    modal.style.width = '90%';
-    modal.style.maxWidth = '500px';
-    modal.style.maxHeight = '80vh';
-    modal.style.overflowY = 'auto';
-    modal.style.color = '#e8e4df';
-    modal.style.fontFamily = "'Space Grotesk', monospace";
-    modal.style.lineHeight = '1.6';
-    modal.style.position = 'relative';
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={modalMode === 'notes' ? 'Developer Notes' : 'Upcoming Features'}
+      onClick={closeModal}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0, 0, 0, 0.85)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 10000,
+        padding: '1rem',
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: '#1a1a18',
+          border: '1px solid rgba(210, 255, 0, 0.35)',
+          borderRadius: '12px',
+          padding: '2rem',
+          width: '100%',
+          maxWidth: '500px',
+          maxHeight: '80vh',
+          overflowY: 'auto',
+          color: '#e8e4df',
+          fontFamily: "'Space Grotesk', monospace",
+          lineHeight: 1.6,
+          position: 'relative',
+        }}
+      >
+        <button
+          type="button"
+          onClick={closeModal}
+          aria-label="Close modal"
+          style={{
+            position: 'absolute',
+            top: '12px',
+            right: '12px',
+            background: 'transparent',
+            border: 'none',
+            color: '#d2ff00',
+            fontSize: '1.5rem',
+            cursor: 'pointer',
+            width: '36px',
+            height: '36px',
+          }}
+        >
+          ×
+        </button>
 
-    // Close button
-    const closeBtn = document.createElement('button');
-    closeBtn.innerHTML = '×';
-    closeBtn.style.position = 'absolute';
-    closeBtn.style.top = '16px';
-    closeBtn.style.right = '16px';
-    closeBtn.style.background = 'transparent';
-    closeBtn.style.border = 'none';
-    closeBtn.style.color = '#d2ff00';
-    closeBtn.style.fontSize = '1.5rem';
-    closeBtn.style.cursor = 'pointer';
-    closeBtn.onClick = hideModal;
-
-    // Title
-    const title = document.createElement('h2');
-    title.textContent = 'Developer Notes';
-    title.style.color = '#d2ff00';
-    title.style.fontFamily = "'Outfit', sans-serif";
-    title.style.fontWeight = '800';
-    title.style.textAlign = 'center';
-    title.style.marginBottom = '24px';
-    title.style.fontSize = '1.8rem';
-
-    // Content
-    const content = document.createElement('div');
-    content.innerHTML = `
-      <p>Welcome to the developer's notes! Here are some behind-the-scenes insights:</p>
-      <ul>
-        <li>Built with React 18 and Vite for lightning-fast performance</li>
-        <li>Using Framer Motion for smooth animations</li>
-        <li>Lenis for buttery smooth scrolling</li>
-        <li>Custom cursor implementation with trail effects</li>
-        <li>Easter egg system built with React Context and localStorage</li>
-        <li>Responsive design that works on all devices</li>
-        <li>Accessibility considerations throughout</li>
-      </ul>
-      <p><em>Tip: Try pressing Ctrl+Shift+P for a sneak peek at upcoming features!</em></p>
-    `;
-    content.style.color = '#e8e4df';
-    content.style.fontSize = '1rem';
-
-    // Assemble modal
-    modal.appendChild(closeBtn);
-    modal.appendChild(title);
-    modal.appendChild(content);
-    backdrop.appendChild(modal);
-    document.body.appendChild(backdrop);
-
-    // Prevent scrolling behind modal
-    document.body.style.overflow = 'hidden';
-  };
-
-  const showUnfinishedProjects = () => {
-    // Create modal backdrop
-    const backdrop = document.createElement('div');
-    backdrop.style.position = 'fixed';
-    backdrop.style.top = '0';
-    backdrop.style.left = '0';
-    backdrop.style.width = '100%';
-    backdrop.style.height = '100%';
-    backdrop.style.background = 'rgba(0, 0, 0, 0.8)';
-    backdrop.style.display = 'flex';
-    backdrop.style.alignItems = 'center';
-    backdrop.style.justifyContent = 'center';
-    backdrop.style.zIndex = '10000';
-    backdrop.style.cursor = 'pointer';
-    backdrop.onClick = hideModal;
-
-    // Create modal content
-    const modal = document.createElement('div');
-    modal.style.background = 'rgba(26, 26, 24, 0.95)';
-    modal.style.border = '1px solid rgba(210, 255, 0, 0.3)';
-    modal.style.borderRadius = '12px';
-    modal.style.padding = '32px';
-    modal.style.width = '90%';
-    modal.style.maxWidth = '500px';
-    modal.style.maxHeight = '80vh';
-    modal.style.overflowY = 'auto';
-    modal.style.color = '#e8e4df';
-    modal.style.fontFamily = "'Space Grotesk', monospace";
-    modal.style.lineHeight = '1.6';
-    modal.style.position = 'relative';
-
-    // Close button
-    const closeBtn = document.createElement('button');
-    closeBtn.innerHTML = '×';
-    closeBtn.style.position = 'absolute';
-    closeBtn.style.top = '16px';
-    closeBtn.style.right = '16px';
-    closeBtn.style.background = 'transparent';
-    closeBtn.style.border = 'none';
-    closeBtn.style.color = '#d2ff00';
-    closeBtn.style.fontSize = '1.5rem';
-    closeBtn.style.cursor = 'pointer';
-    closeBtn.onClick = hideModal;
-
-    // Title
-    const title = document.createElement('h2');
-    title.textContent = 'Upcoming Features';
-    title.style.color = '#d2ff00';
-    title.style.fontFamily = "'Outfit', sans-serif";
-    title.style.fontWeight = '800';
-    title.style.textAlign = 'center';
-    title.style.marginBottom = '24px';
-    title.style.fontSize = '1.8rem';
-
-    // Content
-    const content = document.createElement('div');
-    content.innerHTML = `
-      <p>Here's what I'm currently working on or planning to add:</p>
-      <ul>
-        <li>Dark/Light theme toggle with persistence</li>
-        <li>Blog section with markdown support</li>
-        <li>Interactive skills visualization</li>
-        <li>Dark mode easter egg with Matrix rain effect</li>
-        <li>More detailed project case studies</li>
-        <li>Animation showcase page</li>
-      </ul>
-      <p><em>Stay tuned - these features are coming soon!</em></p>
-    `;
-    content.style.color = '#e8e4df';
-    content.style.fontSize = '1rem';
-
-    // Add a fun Easter egg hint
-    const hint = document.createElement('p');
-    hint.textContent = '💡 Pro tip: Try clicking the logo 5 times for a surprise!';
-    hint.style.color = '#ffff00';
-    hint.style.fontStyle = 'italic';
-    hint.style.textAlign = 'center';
-    hint.style.marginTop = '24px';
-    hint.style.fontSize = '1.1rem';
-
-    // Assemble modal
-    modal.appendChild(closeBtn);
-    modal.appendChild(title);
-    modal.appendChild(content);
-    modal.appendChild(hint);
-    backdrop.appendChild(modal);
-    document.body.appendChild(backdrop);
-
-    // Prevent scrolling behind modal
-    document.body.style.overflow = 'hidden';
-  };
-
-  const hideModal = () => {
-    const backdrop = document.querySelector('[style*="position: fixed"][style*="z-index: 10000"]');
-    if (backdrop) {
-      backdrop.remove();
-      document.body.style.overflow = '';
-    }
-  };
-
-  return null; // We're handling everything in useEffect
+        {modalMode === 'notes' ? (
+          <>
+            <h2
+              style={{
+                color: '#d2ff00',
+                fontFamily: "'Outfit', sans-serif",
+                fontWeight: 800,
+                textAlign: 'center',
+                marginBottom: '1.25rem',
+                fontSize: '1.6rem',
+              }}
+            >
+              Developer Notes
+            </h2>
+            <p style={{ marginBottom: '0.75rem' }}>
+              Behind-the-scenes architecture of this portfolio:
+            </p>
+            <ul style={{ paddingLeft: '1.25rem', marginBottom: '1rem' }}>
+              <li>React 19 + Vite 8 with code-split interactive modules</li>
+              <li>Framer Motion with reduced-motion support</li>
+              <li>Lenis smooth scroll synced with anchor routing</li>
+              <li>Easter egg context split for zero scroll overhead</li>
+            </ul>
+            <p style={{ color: '#c0c0b0' }}>
+              <em>Tip: Try pressing Ctrl+Shift+P for upcoming ideas!</em>
+            </p>
+          </>
+        ) : (
+          <>
+            <h2
+              style={{
+                color: '#d2ff00',
+                fontFamily: "'Outfit', sans-serif",
+                fontWeight: 800,
+                textAlign: 'center',
+                marginBottom: '1.25rem',
+                fontSize: '1.6rem',
+              }}
+            >
+              Upcoming Features
+            </h2>
+            <ul style={{ paddingLeft: '1.25rem', marginBottom: '1.25rem' }}>
+              <li>Interactive architecture diagrams for AI/ML builds</li>
+              <li>Technical engineering notes & writeups</li>
+              <li>Live benchmark comparisons for local LLM inference</li>
+            </ul>
+            <p style={{ color: '#d2ff00', fontStyle: 'italic', textAlign: 'center' }}>
+              💡 Pro tip: Try clicking the logo 5 times for a surprise!
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
 };
 
 export default SecretKeyboardCommands;

@@ -29,7 +29,7 @@ const Contact = () => {
         background: '#1a1a18',
         padding: 'clamp(4rem, 8vw, 8rem) clamp(2rem, 5vw, 4rem)',
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}
     >
       {/* Topo bg */}
@@ -57,7 +57,7 @@ const Contact = () => {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-10% 0px' }}
           transition={{ duration: 0.7 }}
           style={{ marginBottom: 'clamp(2.5rem, 5vw, 4rem)' }}
         >
@@ -83,7 +83,7 @@ const Contact = () => {
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, margin: '-10% 0px' }}
             transition={{ duration: 0.6 }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -97,7 +97,7 @@ const Contact = () => {
                     rel="noopener noreferrer"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
                     transition={{ duration: 0.4, delay: i * 0.08 }}
                     style={{
                       display: 'flex', alignItems: 'center', gap: '1.25rem',
@@ -135,7 +135,7 @@ const Contact = () => {
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, margin: '-10% 0px' }}
             transition={{ duration: 0.6, delay: 0.1 }}
           >
             {submitted ? (

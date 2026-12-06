@@ -6,21 +6,27 @@ const SpeedLinesCanvas = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
     const ctx = canvas.getContext('2d');
-    let animationFrameId;
+    let animationFrameId = null;
+    let isVisible = true;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
 
     const setSize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     setSize();
-    window.addEventListener('resize', setSize);
 
-    // Particle system
-    const numParticles = 45;
-    const particles = Array.from({ length: numParticles }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
+    const particles = Array.from({ length: 40 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
       length: Math.random() * 80 + 30,
       speed: Math.random() * 2.5 + 0.5,
       opacity: Math.random() * 0.35 + 0.05,
@@ -28,13 +34,19 @@ const SpeedLinesCanvas = () => {
     }));
 
     const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!isVisible || document.hidden) {
+        animationFrameId = null;
+        return;
+      }
 
-      particles.forEach((p) => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.y += p.speed;
-        if (p.y > canvas.height) {
+        if (p.y > height) {
           p.y = -p.length;
-          p.x = Math.random() * canvas.width;
+          p.x = Math.random() * width;
         }
 
         const gradient = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.length);
@@ -48,23 +60,63 @@ const SpeedLinesCanvas = () => {
         ctx.moveTo(p.x, p.y);
         ctx.lineTo(p.x, p.y + p.length);
         ctx.stroke();
-      });
+      }
 
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const startIfReady = () => {
+      if (isVisible && !document.hidden && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) startIfReady();
+        else stopLoop();
+      },
+      { threshold: 0 }
+    );
+    observer.observe(canvas);
+
+    const handleVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startIfReady();
+    };
+
+    window.addEventListener('resize', setSize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibility);
+    startIfReady();
 
     return () => {
+      stopLoop();
+      observer.disconnect();
       window.removeEventListener('resize', setSize);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0 opacity-40"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 0,
+        opacity: 0.4,
+      }}
     />
   );
 };

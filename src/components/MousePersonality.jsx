@@ -1,92 +1,83 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useEasterEgg } from '../context/EasterEggProvider';
+
+const getMessage = (velocity) => {
+  if (velocity > 500) return 'Whoa, slow down speed demon! 🚀';
+  if (velocity > 200) return "You're in a hurry!";
+  if (velocity > 50) return 'Steady pace...';
+  if (velocity > 10) return 'Taking your time, huh?';
+  return 'Are you even moving? 😴';
+};
 
 const MousePersonality = () => {
   const { mouseVelocity, mousePos } = useEasterEgg();
+  const messageElRef = useRef(null);
+  const velocityRef = useRef(mouseVelocity);
+  const posRef = useRef(mousePos);
+
+  velocityRef.current = mouseVelocity;
+  posRef.current = mousePos;
 
   useEffect(() => {
-    // Create message element
+    if (window.matchMedia?.('(pointer: coarse)').matches) return;
+
     const messageEl = document.createElement('div');
     messageEl.style.position = 'fixed';
+    messageEl.style.left = '0';
+    messageEl.style.top = '0';
     messageEl.style.pointerEvents = 'none';
-    messageEl.style.zIndex = '9999';
+    messageEl.style.zIndex = '9997';
     messageEl.style.fontFamily = "'Space Grotesk', monospace";
-    messageEl.style.fontSize = '0.8rem';
+    messageEl.style.fontSize = '0.75rem';
     messageEl.style.padding = '4px 8px';
     messageEl.style.borderRadius = '4px';
-    messageEl.style.pointerEvents = 'none';
-    messageEl.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-    messageEl.style.transform = 'translate(-50%, -50%)';
+    messageEl.style.transition = 'opacity 0.3s ease';
+    messageEl.style.background = 'rgba(26, 26, 24, 0.85)';
+    messageEl.style.color = '#d2ff00';
+    messageEl.style.border = '1px solid rgba(210, 255, 0, 0.35)';
+    messageEl.style.opacity = '0';
     document.body.appendChild(messageEl);
+    messageElRef.current = messageEl;
 
-    // Determine message based on velocity
-    const getMessage = (velocity) => {
-      if (velocity > 500) {
-        return "Whoa, slow down speed demon! 🚀";
-      } else if (velocity > 200) {
-        return "You're in a hurry!";
-      } else if (velocity > 50) {
-        return "Steady pace...";
-      } else if (velocity > 10) {
-        return "Taking your time, huh?";
-      } else {
-        return "Are you even moving? 😴";
-      }
+    let hideTimeoutId = null;
+
+    const showBadge = () => {
+      const el = messageElRef.current;
+      if (!el) return;
+      const v = velocityRef.current;
+      const pos = posRef.current;
+      el.textContent = getMessage(v);
+      el.style.transform = `translate3d(${pos.x}px, ${Math.max(8, pos.y - 28)}px, 0) translateX(-50%)`;
+      el.style.opacity = v > 0 ? '0.85' : '0.6';
+
+      clearTimeout(hideTimeoutId);
+      hideTimeoutId = setTimeout(() => {
+        if (messageElRef.current) {
+          messageElRef.current.style.opacity = '0';
+        }
+      }, 1500);
     };
 
-    const updateMessage = () => {
-      if (!messageEl) return;
-
-      const message = getMessage(mouseVelocity);
-      messageEl.textContent = message;
-
-      // Position near cursor
-      messageEl.style.left = `${mousePos.x}px`;
-      messageEl.style.top = `${mousePos.y - 20}px`;
-
-      // Fade in/out based on movement
-      if (mouseVelocity > 0) {
-        messageEl.style.opacity = '0.8';
-        messageEl.style.background = 'rgba(210, 255, 0, 0.2)';
-        messageEl.style.color = '#d2ff00';
-        messageEl.style.border = '1px solid rgba(210, 255, 0, 0.3)';
-      } else {
-        messageEl.style.opacity = '0.6';
-        messageEl.style.background = 'rgba(210, 255, 0, 0.1)';
-        messageEl.style.color = '#d2ff00';
-        messageEl.style.border = '1px solid rgba(210, 255, 0, 0.2)';
-      }
+    let debounceId = null;
+    const handleMouseMove = () => {
+      clearTimeout(debounceId);
+      debounceId = setTimeout(showBadge, 120);
     };
 
-    // Debounce updates to prevent spam
-    let timeoutId;
-    const debouncedUpdate = () => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(updateMessage, 100);
-    };
-
-    // Update on velocity change
-    const handleVelocityChange = () => {
-      debouncedUpdate();
-    };
-
-    // We'll use a timeout-based approach since we don't have a direct way to watch velocity changes
-    // Instead, we'll update on mousemove events from the context
-    const handleMouseMove = (e) => {
-      debouncedUpdate();
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    updateMessage(); // Initial update
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
-      clearTimeout(timeoutId);
-      document.body.removeChild(messageEl);
+      clearTimeout(debounceId);
+      clearTimeout(hideTimeoutId);
+      if (messageEl.parentNode) {
+        messageEl.parentNode.removeChild(messageEl);
+      }
+      messageElRef.current = null;
     };
-  }, [mouseVelocity, mousePos]);
+  }, []);
 
-  return null; // We're manipulating the DOM directly in useEffect
+  return null;
 };
 
 export default MousePersonality;

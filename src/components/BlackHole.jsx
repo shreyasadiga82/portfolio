@@ -1,80 +1,83 @@
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useEasterEgg } from '../context/EasterEggProvider';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const BlackHole = () => {
   const navigate = useNavigate();
-  const { incrementLogoClick } = useEasterEgg(); // Not used but shows we can access context if needed
+  const location = useLocation();
 
   useEffect(() => {
-    // Create the black hole dot
-    const dot = document.createElement('div');
-    dot.style.position = 'fixed';
-    dot.style.width = '5px';
-    dot.style.height = '5px';
-    dot.style.background = 'rgba(255, 255, 255, 0.1)';
+    const footer = document.querySelector('footer');
+    if (!footer) return;
+
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', 'Hidden anomaly');
+    dot.style.position = 'absolute';
+    dot.style.right = '24px';
+    dot.style.top = '50%';
+    dot.style.transform = 'translateY(-50%)';
+    dot.style.width = '7px';
+    dot.style.height = '7px';
+    dot.style.padding = '0';
+    dot.style.background = 'rgba(255, 255, 255, 0.12)';
     dot.style.borderRadius = '50%';
-    dot.style.border = '1px solid rgba(210, 255, 0, 0.2)';
-    dot.style.zIndex = '1000';
-    dot.style.pointerEvents = 'all';
+    dot.style.border = '1px solid rgba(210, 255, 0, 0.25)';
+    dot.style.zIndex = '10';
     dot.style.cursor = 'pointer';
 
-    // Position it in the footer - we'll need to calculate this dynamically
-    // For now, we'll position it and update position on resize/scroll
-    const updatePosition = () => {
-      // Find the footer element
-      const footer = document.querySelector('footer');
-      if (footer) {
-        const footerRect = footer.getBoundingClientRect();
-        // Position it toward the right side of the footer, vertically centered
-        dot.style.left = `${footerRect.right - 30}px`;
-        dot.style.top = `${footerRect.top + footerRect.height / 2 - 2.5}px`;
-      }
-    };
+    let navTimeout = null;
+    let resetTimeout = null;
 
-    // Set initial position
-    updatePosition();
-
-    // Update position on resize and scroll
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition);
-
-    // Add click handler
-    dot.addEventListener('click', (e) => {
+    const handleClick = (e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      // Get the click position relative to viewport
-      const clickX = e.clientX;
-      const clickY = e.clientY;
+      const clickX = e.clientX || window.innerWidth / 2;
+      const clickY = e.clientY || window.innerHeight / 2;
+      const appContainer = document.querySelector('.app-container');
 
-      // Create a container for the entire page content to animate
-      const appContainer = document.querySelector('.app-container') || document.body;
+      if (appContainer) {
+        appContainer.style.transformOrigin = `${clickX}px ${clickY}px`;
+        appContainer.style.transition =
+          'transform 1.2s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.6s ease';
+        appContainer.style.transform = 'scale(0.1) rotate(720deg)';
+        appContainer.style.opacity = '0';
+      }
 
-      // Set transform origin to click point
-      appContainer.style.transformOrigin = `${clickX}px ${clickY}px`;
-
-      // Add the shrinking/spiraling animation
-      appContainer.style.transition = 'transform 2s cubic-bezier(0.25, 0.8, 0.25, 1)';
-      appContainer.style.transform = 'translate(-50%, -50%) scale(0.1) rotate(720deg)';
-      appContainer.style.opacity = '0';
-
-      // Navigate after animation starts
-      setTimeout(() => {
+      navTimeout = window.setTimeout(() => {
+        if (appContainer) {
+          appContainer.style.transition = '';
+          appContainer.style.transform = '';
+          appContainer.style.transformOrigin = '';
+          appContainer.style.opacity = '';
+        }
         navigate('/secret-lab');
-      }, 500);
-    });
+      }, 450);
 
-    document.body.appendChild(dot);
+      resetTimeout = window.setTimeout(() => {
+        if (appContainer) {
+          appContainer.style.transition = '';
+          appContainer.style.transform = '';
+          appContainer.style.transformOrigin = '';
+          appContainer.style.opacity = '';
+        }
+      }, 1500);
+    };
+
+    dot.addEventListener('click', handleClick);
+    footer.appendChild(dot);
 
     return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition);
-      document.body.removeChild(dot);
+      if (navTimeout) window.clearTimeout(navTimeout);
+      if (resetTimeout) window.clearTimeout(resetTimeout);
+      dot.removeEventListener('click', handleClick);
+      if (dot.parentNode) {
+        dot.parentNode.removeChild(dot);
+      }
     };
-  }, [navigate]);
+  }, [navigate, location.pathname]);
 
-  return null; // We're manipulating the DOM directly
+  return null;
 };
 
 export default BlackHole;

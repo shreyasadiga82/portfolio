@@ -20,7 +20,7 @@ const Skills = () => {
         background: '#1a1a18',
         padding: 'clamp(4rem, 8vw, 8rem) clamp(2rem, 5vw, 4rem)',
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}
     >
       {/* Topo lines on dark */}
@@ -36,7 +36,7 @@ const Skills = () => {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-10% 0px' }}
           transition={{ duration: 0.7 }}
           style={{ marginBottom: 'clamp(2rem, 4vw, 4rem)', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}
         >
@@ -68,7 +68,7 @@ const Skills = () => {
               key={skill.name}
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, margin: '-10% 0px' }}
               transition={{ duration: 0.5, delay: i * 0.06 }}
               style={{
                 display: 'flex', alignItems: 'center', gap: '1.5rem',
@@ -90,7 +90,7 @@ const Skills = () => {
                 <motion.div
                   initial={{ width: 0 }}
                   whileInView={{ width: `${skill.level}%` }}
-                  viewport={{ once: true }}
+                  viewport={{ once: true, margin: '-10% 0px' }}
                   transition={{ duration: 1.2, delay: 0.2 + i * 0.06, ease: [0.16, 1, 0.3, 1] }}
                   style={{ height: '100%', background: '#d2ff00', borderRadius: '2px' }}
                 />

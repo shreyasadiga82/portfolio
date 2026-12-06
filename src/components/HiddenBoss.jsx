@@ -4,6 +4,7 @@ import { useEasterEgg } from '../context/EasterEggProvider';
 const HiddenBoss = () => {
   const { avatarClickCount } = useEasterEgg();
   const [timer, setTimer] = useState(10);
+  const [victoryDismissed, setVictoryDismissed] = useState(false);
 
   // Timer for boss's attack (counts down from 10 to 0 then resets)
   useEffect(() => {
@@ -27,8 +28,11 @@ const HiddenBoss = () => {
 
   // Victory state: 20 or more avatar clicks
   if (avatarClickCount >= 20) {
+    if (victoryDismissed) return null;
     return (
-      <div style={{
+      <div
+        onClick={() => setVictoryDismissed(true)}
+        style={{
         position: 'fixed',
         top: 0,
         left: 0,
@@ -62,8 +66,9 @@ const HiddenBoss = () => {
             As a reward, access your resume download below.
           </p>
           <a
-            href="/Shreyas_Adiga_Resume.pdf" // Placeholder - replace with actual resume link
+            href="/resume.pdf"
             download
+            onClick={(e) => e.stopPropagation()}
             style={{
               display: 'inline-block',
               background: '#00ff00',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
+import { FaGithub } from 'react-icons/fa';
 
 const projects = [
   {
@@ -31,7 +31,7 @@ const Projects = () => {
       style={{
         padding: 'clamp(4rem, 8vw, 8rem) clamp(2rem, 5vw, 4rem)',
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}
     >
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
@@ -39,7 +39,7 @@ const Projects = () => {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-10% 0px' }}
           transition={{ duration: 0.7 }}
           style={{ marginBottom: 'clamp(2.5rem, 5vw, 4rem)' }}
         >
@@ -67,13 +67,13 @@ const Projects = () => {
               key={project.id}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, margin: '-10% 0px' }}
               transition={{ duration: 0.6, delay: i * 0.1 }}
               style={{
                 background: '#1a1a18',
                 padding: 'clamp(2rem, 3vw, 3rem)',
                 position: 'relative',
-                overflow: 'hidden',
+                overflowX: 'clip',
                 cursor: 'pointer',
                 transition: 'transform 0.4s cubic-bezier(0.16,1,0.3,1)',
               }}
@@ -175,7 +175,7 @@ const Projects = () => {
               rel="noopener noreferrer"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, margin: '-10% 0px' }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
               style={{
                 display: 'block',

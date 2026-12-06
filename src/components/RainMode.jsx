@@ -6,7 +6,6 @@ const RainMode = () => {
   const idleTimeRef = useRef(idleTime);
   const resetIdleTimeRef = useRef(resetIdleTime);
 
-  // Update refs when values change
   useEffect(() => {
     idleTimeRef.current = idleTime;
   }, [idleTime]);
@@ -16,20 +15,15 @@ const RainMode = () => {
   }, [resetIdleTime]);
 
   useEffect(() => {
-    // Create rain container
     const rainContainer = document.createElement('div');
     rainContainer.style.position = 'fixed';
-    rainContainer.style.top = '0';
-    rainContainer.style.left = '0';
-    rainContainer.style.width = '100%';
-    rainContainer.style.height = '100%';
+    rainContainer.style.inset = '0';
     rainContainer.style.pointerEvents = 'none';
     rainContainer.style.zIndex = '9998';
     rainContainer.style.overflow = 'hidden';
     rainContainer.style.display = 'none';
-    rainContainer.style.background = 'rgba(0, 0, 0, 0.3)';
+    rainContainer.style.background = 'rgba(0, 0, 0, 0.35)';
 
-    // Add label
     const label = document.createElement('div');
     label.textContent = 'Focus Mode';
     label.style.position = 'absolute';
@@ -46,68 +40,77 @@ const RainMode = () => {
     label.style.zIndex = '9999';
     rainContainer.appendChild(label);
 
-    // Create canvas for rain
     const canvas = document.createElement('canvas');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
     canvas.style.position = 'absolute';
-    canvas.style.top = '0';
-    canvas.style.left = '0';
+    canvas.style.inset = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
     rainContainer.appendChild(canvas);
-
     document.body.appendChild(rainContainer);
 
-    // Rain animation
     const ctx = canvas.getContext('2d');
-    const drops = [];
+    let width = window.innerWidth;
+    let height = window.innerHeight;
 
-    // Initialize raindrops
-    for (let i = 0; i < 100; i++) {
-      drops.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        length: Math.random() * 20 + 10,
-        speed: Math.random() * 5 + 2,
-        opacity: Math.random() * 0.5 + 0.3
-      });
-    }
+    const resizeCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeCanvas();
+
+    const drops = Array.from({ length: 90 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      length: Math.random() * 20 + 10,
+      speed: Math.random() * 5 + 2,
+    }));
 
     let animationFrameId = null;
+    let isActive = false;
 
-    function drawRain() {
-      // Clear canvas
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const drawRain = () => {
+      if (!isActive || document.hidden) {
+        animationFrameId = null;
+        return;
+      }
 
-      // Draw raindrops
+      ctx.clearRect(0, 0, width, height);
       ctx.strokeStyle = 'rgba(210, 255, 0, 0.3)';
       ctx.lineWidth = 1.5;
 
-      drops.forEach(drop => {
+      for (let i = 0; i < drops.length; i++) {
+        const drop = drops[i];
         ctx.beginPath();
         ctx.moveTo(drop.x, drop.y);
         ctx.lineTo(drop.x, drop.y + drop.length);
         ctx.stroke();
 
-        // Move drop
         drop.y += drop.speed;
-
-        // Reset if off screen
-        if (drop.y > canvas.height) {
+        if (drop.y > height) {
           drop.y = -drop.length;
-          drop.x = Math.random() * canvas.width;
+          drop.x = Math.random() * width;
         }
-      });
+      }
 
       animationFrameId = requestAnimationFrame(drawRain);
-    }
+    };
 
-    // Start animation
     const startRain = () => {
+      if (isActive) return;
+      isActive = true;
       rainContainer.style.display = 'block';
-      drawRain();
+      if (!document.hidden && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(drawRain);
+      }
     };
 
     const stopRain = () => {
+      if (!isActive) return;
+      isActive = false;
       if (animationFrameId) {
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
@@ -115,7 +118,15 @@ const RainMode = () => {
       rainContainer.style.display = 'none';
     };
 
-    // Watch for idle time
+    const handleVisibilityChange = () => {
+      if (document.hidden && animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      } else if (!document.hidden && isActive && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(drawRain);
+      }
+    };
+
     const checkIdle = () => {
       if (idleTimeRef.current >= 30) {
         startRain();
@@ -126,48 +137,29 @@ const RainMode = () => {
 
     const interval = setInterval(checkIdle, 1000);
 
-    // Exit rain mode on mouse movement
-    const handleMouseMove = () => {
+    const handleActivity = () => {
       if (idleTimeRef.current >= 30) {
-        resetIdleTimeRef.current(); // Reset idle timer
+        resetIdleTimeRef.current();
       }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('keydown', handleMouseMove);
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('mousemove', handleActivity, { passive: true });
+    window.addEventListener('keydown', handleActivity);
 
-    // Audio element for rain (volume 0 for now)
-    const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-light-rain-loop-27.mp3');
-    audio.loop = true;
-    audio.volume = 0; // Muted for now as requested
-
-    const playRainSound = () => {
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    };
-
-    const stopRainSound = () => {
-      audio.pause();
-    };
-
-    // Update rain sound based on visibility
-    const checkAudio = () => {
-      if (rainContainer.style.display === 'block') {
-        playRainSound();
-      } else {
-        stopRainSound();
-      }
-    };
-
-    // Cleanup
     return () => {
       clearInterval(interval);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('keydown', handleMouseMove);
+      window.removeEventListener('resize', resizeCanvas);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('mousemove', handleActivity);
+      window.removeEventListener('keydown', handleActivity);
       stopRain();
-      stopRainSound();
-      document.body.removeChild(rainContainer);
+      if (rainContainer.parentNode) {
+        rainContainer.parentNode.removeChild(rainContainer);
+      }
     };
-  }, []); // Empty deps because we use refs for values that change
+  }, []);
 
   return null;
 };

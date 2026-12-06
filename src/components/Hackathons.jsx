@@ -29,7 +29,7 @@ const Hackathons = () => {
         background: '#2a2a1e',
         padding: 'clamp(4rem, 8vw, 8rem) clamp(2rem, 5vw, 4rem)',
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}
     >
       {/* Topo bg */}
@@ -45,7 +45,7 @@ const Hackathons = () => {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-10% 0px' }}
           transition={{ duration: 0.7 }}
           style={{ marginBottom: 'clamp(2.5rem, 5vw, 4rem)' }}
         >
@@ -68,7 +68,7 @@ const Hackathons = () => {
               key={h.title}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, margin: '-10% 0px' }}
               transition={{ duration: 0.6, delay: i * 0.12 }}
               style={{
                 display: 'grid',

@@ -1,339 +1,266 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useEasterEgg } from '../context/EasterEggProvider';
 
 const FakeBug = () => {
   const { idleTime } = useEasterEgg();
-  const [bugActive, setBugActive] = useState(false);
+  const [phase, setPhase] = useState('idle'); // idle | error | repairing | bonus
   const [choiceMade, setChoiceMade] = useState(false);
-  const timeoutRef = useRef(null);
-  const checkIntervalRef = useRef(null);
+  const idleTimeRef = useRef(idleTime);
+  idleTimeRef.current = idleTime;
+
+  const dismiss = useCallback(() => {
+    setPhase('idle');
+  }, []);
+
+  const repair = useCallback(() => {
+    setPhase('repairing');
+  }, []);
 
   useEffect(() => {
-    // Check if we should trigger the bug (after 1+ minutes of activity, random chance)
-    const checkForBugTrigger = () => {
-      // Only trigger if user has been active (not idle) for at least 1 minute
-      // and we haven't already triggered this session
-      if (!choiceMade && idleTime < 60) { // Less than 60 seconds idle means active
-        // Roughly 10% chance per check when active
-        if (Math.random() < 0.1) {
-          triggerBug();
-        }
+    if (choiceMade) return undefined;
+
+    const interval = setInterval(() => {
+      if (!document.hidden && idleTimeRef.current < 60 && Math.random() < 0.1) {
+        setChoiceMade(true);
+        setPhase('error');
       }
-    };
+    }, 10000);
 
-    // Check every 10 seconds when user is active
-    if (!choiceMade) {
-      checkIntervalRef.current = setInterval(checkForBugTrigger, 10000);
-    }
+    return () => clearInterval(interval);
+  }, [choiceMade]);
 
-    return () => {
-      if (checkIntervalRef.current) {
-        clearInterval(checkIntervalRef.current);
-      }
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, [idleTime, choiceMade]);
+  useEffect(() => {
+    if (phase !== 'error') return undefined;
 
-  const triggerBug = () => {
-    setBugActive(true);
-    setChoiceMade(true); // Prevent multiple triggers
-
-    // Create full-screen overlay
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.top = '0';
-    overlay.style.left = '0';
-    overlay.style.width = '100%';
-    overlay.style.height = '100%';
-    overlay.style.background = '#000';
-    overlay.style.color = '#ff0000';
-    overlay.style.fontFamily = "'Space Grotesk', monospace";
-    overlay.style.display = 'flex';
-    overlay.style.flexDirection = 'column';
-    overlay.style.alignItems = 'center';
-    overlay.style.justifyContent = 'center';
-    overlay.style.zIndex = '10000';
-    overlay.style.textAlign = 'center';
-    overlay.style.padding = '2rem';
-    overlay.style.lineHeight = '1.6';
-
-    // Add glitch effect class
-    overlay.className = 'glitch';
-
-    // Title
-    const title = document.createElement('h1');
-    title.textContent = 'ERROR 503';
-    title.style.fontSize = '4rem';
-    title.style.marginBottom = '1rem';
-    title.style.fontFamily = "'Outfit', sans-serif";
-    title.style.fontWeight = '900';
-    title.style.textTransform = 'uppercase';
-    overlay.appendChild(title);
-
-    // Message
-    const message = document.createElement('p');
-    message.textContent = 'Portfolio Corrupted';
-    message.style.fontSize = '2rem';
-    message.style.marginBottom = '2rem';
-    overlay.appendChild(message);
-
-    // Prompt
-    const prompt = document.createElement('p');
-    prompt.innerHTML = 'Repair? <span style="text-decoration: underline; cursor: pointer;" id="yes-option">[Y]</span> / <span style="text-decoration: underline; cursor: pointer;" id="no-option">[N]</span>';
-    prompt.style.fontSize = '1.5rem';
-    overlay.appendChild(prompt);
-
-    document.body.appendChild(overlay);
-
-    // Add glitch animation style
-    const style = document.createElement('style');
-    style.textContent = `
-      @keyframes glitch {
-        0% { text-shadow: 0 0 0 #ff0000, 0 0 0 #0000ff; }
-        20% { text-shadow: -2px 0 0 #ff0000, 2px 0 0 #0000ff; }
-        40% { text-shadow: -3px 0 0 #ff0000, 3px 0 0 #0000ff; }
-        60% { text-shadow: 3px 0 0 #ff0000, -3px 0 0 #0000ff; }
-        80% { text-shadow: 2px 0 0 #ff0000, -2px 0 0 #0000ff; }
-        100% { text-shadow: 0 0 0 #ff0000, 0 0 0 #0000ff; }
-      }
-
-      .glitch {
-        animation: glitch 2s infinite;
-        color: #ff0000;
-        background: #000;
-      }
-
-      .glitch:hover {
-        animation-play-state: paused;
-      }
-    `;
-    document.head.appendChild(style);
-
-    // Handle key presses
     const handleKeyPress = (e) => {
-      if (e.key.toLowerCase() === 'y') {
-        repair();
-      } else if (e.key.toLowerCase() === 'n') {
-        dismiss();
-      }
-    };
-
-    // Handle clicks on the options
-    const handleClick = (e) => {
-      if (e.target.id === 'yes-option') {
-        repair();
-      } else if (e.target.id === 'no-option') {
-        dismiss();
-      }
+      const k = e.key.toLowerCase();
+      if (k === 'y') repair();
+      else if (k === 'n' || k === 'escape') dismiss();
     };
 
     window.addEventListener('keydown', handleKeyPress);
-    document.addEventListener('click', handleClick);
+    const autoDismiss = setTimeout(dismiss, 10000);
 
-    // Auto-dismiss after 10 seconds if no choice
-    timeoutRef.current = setTimeout(() => {
-      dismiss();
-    }, 10000);
-  };
-
-  const repair = () => {
-    // Clean up event listeners
-    window.removeEventListener('keydown', handleKeyPress);
-    document.removeEventListener('click', handleClick);
-
-    // Remove the error screen
-    const overlay = document.querySelector('.glitch');
-    if (overlay) {
-      overlay.remove();
-    }
-
-    // Remove style element
-    const style = document.querySelector('style');
-    if (style && style.textContent.includes('glitch')) {
-      style.remove();
-    }
-
-    // Show repair animation
-    showRepairAnimation();
-
-    // Reveal hidden bonus panel after delay
-    setTimeout(() => {
-      showBonusPanel();
-    }, 3000);
-  };
-
-  const dismiss = () => {
-    // Clean up event listeners
-    window.removeEventListener('keydown', handleKeyPress);
-    document.removeEventListener('click', handleClick);
-
-    // Remove the error screen
-    const overlay = document.querySelector('.glitch');
-    if (overlay) {
-      overlay.remove();
-    }
-
-    // Remove style element
-    const style = document.querySelector('style');
-    if (style && style.textContent.includes('glitch')) {
-      style.remove();
-    }
-  };
-
-  const showRepairAnimation = () => {
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.top = '0';
-    overlay.style.left = '0';
-    overlay.style.width = '100%';
-    overlay.style.height = '100%';
-    overlay.style.background = '#000';
-    overlay.style.color = '#00ff00';
-    overlay.style.fontFamily = "'Space Grotesk', monospace";
-    overlay.style.display = 'flex';
-    overlay.style.flexDirection = 'column';
-    overlay.style.alignItems = 'center';
-    overlay.style.justifyContent = 'center';
-    overlay.style.zIndex = '10000';
-    overlay.style.textAlign = 'center';
-    overlay.style.padding = '2rem';
-
-    const title = document.createElement('h1');
-    title.textContent = 'REPAIR IN PROGRESS';
-    title.style.fontSize = '3rem';
-    title.style.marginBottom = '2rem';
-    overlay.appendChild(title);
-
-    const progressBarContainer = document.createElement('div');
-    progressBarContainer.style.width = '80%';
-    progressBarContainer.style.maxWidth = '400px';
-    progressBarContainer.style.height = '20px';
-    progressBarContainer.style.background = 'rgba(0, 0, 0, 0.5)';
-    progressBarContainer.style.borderRadius = '10px';
-    progressBarContainer.style.overflow = 'hidden';
-    progressBarContainer.style.marginBottom = '2rem';
-    overlay.appendChild(progressBarContainer);
-
-    const progressBar = document.createElement('div');
-    progressBar.style.width = '0%';
-    progressBar.style.height = '100%';
-    progressBar.style.background = '#00ff00';
-    progressBar.style.transition = 'width 3s ease';
-    progressBarContainer.appendChild(progressBar);
-
-    document.body.appendChild(overlay);
-
-    // Animate progress bar
-    setTimeout(() => {
-      progressBar.style.width = '100%';
-    }, 100);
-
-    // Remove after completion
-    setTimeout(() => {
-      overlay.remove();
-    }, 3500);
-  };
-
-  const showBonusPanel = () => {
-    // Create bonus panel
-    const bonusPanel = document.createElement('div');
-    bonusPanel.style.position = 'fixed';
-    bonusPanel.style.top = '50%';
-    bonusPanel.style.left = '50%';
-    bonusPanel.style.transform = 'translate(-50%, -50%)';
-    bonusPanel.style.background = 'rgba(0, 0, 0, 0.95)';
-    bonusPanel.style.border = '2px solid #00ff00';
-    borderRadius = '16px';
-    bonusPanel.style.padding = '40px';
-    bonusPanel.style.width = '90%';
-    bonusPanel.style.maxWidth = '500px';
-    bonusPanel.style.maxHeight = '80vh';
-    bonusPanel.style.overflowY = 'auto';
-    bonusPanel.style.color = '#00ff00';
-    bonusPanel.style.fontFamily = "'Space Grotesk', monospace";
-    bonusPanel.style.lineHeight = '1.6';
-    bonusPanel.style.zIndex = '10001';
-
-    // Close button
-    const closeBtn = document.createElement('button');
-    closeBtn.innerHTML = '×';
-    closeBtn.style.position = 'absolute';
-    closeBtn.style.top = '20px';
-    closeBtn.style.right = '20px';
-    closeBtn.style.background = 'transparent';
-    closeBtn.style.border = 'none';
-    closeBtn.style.color = '#00ff00';
-    closeBtn.style.fontSize = '2rem';
-    closeBtn.style.cursor = 'pointer';
-    closeBtn.onClick = () => {
-      bonusPanel.remove();
+    return () => {
+      window.removeEventListener('keydown', handleKeyPress);
+      clearTimeout(autoDismiss);
     };
+  }, [phase, repair, dismiss]);
 
-    // Title
-    const title = document.createElement('h1');
-    title.textContent = 'ACCESS GRANTED: SECRET BONUS CONTENT';
-    title.style.color = '#00ff00';
-    title.style.fontFamily = "'Outfit', sans-serif";
-    title.style.fontWeight = '900';
-    title.style.textAlign = 'center';
-    title.style.marginBottom = '30px';
-    title.style.fontSize = '1.8rem';
+  useEffect(() => {
+    if (phase !== 'repairing') return undefined;
+    const timer = setTimeout(() => setPhase('bonus'), 3000);
+    return () => clearTimeout(timer);
+  }, [phase]);
 
-    // Content
-    const content = document.createElement('div');
-    content.innerHTML = `
-      <h2 style="color: #00ff00; margin-bottom: 16px;">🎉 Developer's Secret Stash 🎉</h2>
-      <p>Congratulations! You've uncovered the hidden developer console.</p>
-      <p>As a reward for your curiosity, here's some exclusive content:</p>
-      <ul style="text-align: left; max-width: 400px; margin: 0 auto;">
-        <li>✨ Early access to upcoming features</li>
-        <li>🐛 Bug bounty program details (shh!)</li>
-        <li>📱 Behind-the-scenes development screenshots</li>
-        <li>☕ My favorite coffee spots for coding sessions</li>
-        <li>🔮 sneak peek at the next project</li>
-      </ul>
-      <p style="margin-top: 24px; font-style: italic;">
-        "The best way to predict the future is to invent it." - Alan Kay
-      </p>
-    `;
+  if (phase === 'idle') return null;
 
-    // Action button
-    const actionBtn = document.createElement('button');
-    actionBtn.textContent = 'CLOSE CONSOLE';
-    actionBtn.style.background = '#00ff00';
-    actionBtn.style.color = '#000';
-    style.border = 'none';
-    style.padding = '12px 24px';
-    style.fontFamily = "'Outfit', sans-serif";
-    style.fontWeight = '800';
-    style.fontSize = '1.1rem';
-    style.borderRadius = '4px';
-    style.cursor = 'pointer';
-    style.transition = 'background 0.3s, transform 0.2s';
-    style.marginTop = '30px';
-    actionBtn.onMouseEnter = () => {
-      actionBtn.style.background = '#00cc00';
-      actionBtn.style.transform = 'scale(1.05)';
-    };
-    actionBtn.onMouseLeave = () => {
-      actionBtn.style.background = '#00ff00';
-      actionBtn.style.transform = 'scale(1)';
-    };
-    actionBtn.onClick = () => {
-      bonusPanel.remove();
-    };
+  if (phase === 'error') {
+    return (
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-label="Simulated system glitch"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: '#000',
+          color: '#ff3333',
+          fontFamily: "'Space Grotesk', monospace",
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 10000,
+          textAlign: 'center',
+          padding: '2rem',
+          lineHeight: 1.6,
+        }}
+      >
+        <h1
+          style={{
+            fontSize: 'clamp(2.5rem, 6vw, 4rem)',
+            marginBottom: '1rem',
+            fontFamily: "'Outfit', sans-serif",
+            fontWeight: 900,
+            textTransform: 'uppercase',
+          }}
+        >
+          ERROR 503
+        </h1>
+        <p style={{ fontSize: 'clamp(1.25rem, 3vw, 2rem)', marginBottom: '2rem' }}>
+          Portfolio Corrupted
+        </p>
+        <p style={{ fontSize: '1.25rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          Repair?
+          <button
+            type="button"
+            onClick={repair}
+            style={{
+              background: 'transparent',
+              border: '1px solid #ff3333',
+              color: '#ff3333',
+              padding: '0.35rem 0.75rem',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              fontSize: 'inherit',
+            }}
+          >
+            [Y]
+          </button>
+          /
+          <button
+            type="button"
+            onClick={dismiss}
+            style={{
+              background: 'transparent',
+              border: '1px solid #ff3333',
+              color: '#ff3333',
+              padding: '0.35rem 0.75rem',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              fontSize: 'inherit',
+            }}
+          >
+            [N]
+          </button>
+        </p>
+      </div>
+    );
+  }
 
-    // Assemble panel
-    bonusPanel.appendChild(closeBtn);
-    bonusPanel.appendChild(title);
-    bonusPanel.appendChild(content);
-    bonusPanel.appendChild(actionBtn);
-    document.body.appendChild(bonusPanel);
-  };
+  if (phase === 'repairing') {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: '#000',
+          color: '#00ff00',
+          fontFamily: "'Space Grotesk', monospace",
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 10000,
+          textAlign: 'center',
+          padding: '2rem',
+        }}
+      >
+        <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)', marginBottom: '2rem' }}>
+          REPAIR IN PROGRESS
+        </h1>
+        <div
+          style={{
+            width: '80%',
+            maxWidth: '400px',
+            height: '20px',
+            background: 'rgba(255,255,255,0.1)',
+            borderRadius: '10px',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              background: '#00ff00',
+              animation: 'fakeBugRepair 2.8s ease forwards',
+            }}
+          />
+        </div>
+        <style>{`@keyframes fakeBugRepair { from { width: 0%; } to { width: 100%; } }`}</style>
+      </div>
+    );
+  }
 
-  return null; // We're handling everything in useEffect
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Secret bonus content"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0, 0, 0, 0.85)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 10001,
+        padding: '1rem',
+      }}
+    >
+      <div
+        style={{
+          background: '#0a0a09',
+          border: '2px solid #00ff00',
+          borderRadius: '16px',
+          padding: '2rem',
+          width: '100%',
+          maxWidth: '500px',
+          maxHeight: '80vh',
+          overflowY: 'auto',
+          color: '#00ff00',
+          fontFamily: "'Space Grotesk', monospace",
+          lineHeight: 1.6,
+          position: 'relative',
+          textAlign: 'center',
+        }}
+      >
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Close secret stash"
+          style={{
+            position: 'absolute',
+            top: '14px',
+            right: '14px',
+            background: 'transparent',
+            border: 'none',
+            color: '#00ff00',
+            fontSize: '1.75rem',
+            cursor: 'pointer',
+          }}
+        >
+          ×
+        </button>
+        <h2
+          style={{
+            fontFamily: "'Outfit', sans-serif",
+            fontWeight: 900,
+            marginBottom: '1rem',
+            fontSize: '1.5rem',
+          }}
+        >
+          ACCESS GRANTED: SECRET BONUS CONTENT
+        </h2>
+        <p style={{ marginBottom: '1rem' }}>
+          You repaired the simulated glitch! Curiosity rewarded:
+        </p>
+        <ul style={{ textAlign: 'left', maxWidth: '380px', margin: '0 auto 1.25rem', paddingLeft: '1.25rem' }}>
+          <li>✨ Hint: Look in section corners for the Vault code</li>
+          <li>🕳️ Hint: Check the right edge of the footer</li>
+          <li>⌨️ Hint: Try Ctrl+Shift+G, Ctrl+Shift+P, Ctrl+Shift+V</li>
+        </ul>
+        <button
+          type="button"
+          onClick={dismiss}
+          style={{
+            background: '#00ff00',
+            color: '#000',
+            border: 'none',
+            padding: '0.75rem 1.5rem',
+            fontFamily: "'Outfit', sans-serif",
+            fontWeight: 800,
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          CLOSE CONSOLE
+        </button>
+      </div>
+    </div>
+  );
 };
 
 export default FakeBug;

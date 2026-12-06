@@ -1,15 +1,38 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from 'react';
 
-const EasterEggContext = createContext();
+const EasterEggActionsContext = createContext(null);
+const EasterEggTelemetryContext = createContext(null);
 
 export const EasterEggProvider = ({ children }) => {
   const [avatarClickCount, setAvatarClickCount] = useState(0);
   const [logoClickCount, setLogoClickCount] = useState(0);
   const [idleTime, setIdleTime] = useState(0);
-  const [mouseVelocity, setMouseVelocity] = useState(0); // pixels per second
+  const [mouseVelocity, setMouseVelocity] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [sectionsViewed, setSectionsViewed] = useState([]);
-  const [mutationStage, setMutationStage] = useState(0);
+  const [sectionsViewed, setSectionsViewed] = useState(() => {
+    try {
+      const saved = localStorage.getItem('easterEggSectionsViewed');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [mutationStage, setMutationStage] = useState(() => {
+    try {
+      const saved = localStorage.getItem('easterEggMutationStage');
+      return saved !== null ? parseInt(saved, 10) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [modifierKeys, setModifierKeys] = useState({
     ctrl: false,
     shift: false,
@@ -17,183 +40,156 @@ export const EasterEggProvider = ({ children }) => {
     meta: false,
   });
 
-  // Hotkeys storage: array of { ctrl, shift, alt, meta, key, callback }
-  const [hotkeys, setHotkeys] = useState([]);
-
-  // Refs for mouse tracking
+  const hotkeysRef = useRef([]);
   const lastMousePosRef = useRef({ x: 0, y: 0 });
   const lastMoveTimeRef = useRef(0);
-  const velocityRef = useRef(0);
+  const idleTimeRef = useRef(0);
+  const rafPendingRef = useRef(false);
+  const pendingEventRef = useRef(null);
 
-  // Idle timer ref
-  const idleTimerRef = useRef(null);
-
-  // Load from localStorage
-  useEffect(() => {
-    try {
-      const savedSections = localStorage.getItem('easterEggSectionsViewed');
-      if (savedSections) {
-        setSectionsViewed(JSON.parse(savedSections));
-      }
-    } catch (e) {
-      console.warn('Failed to load sectionsViewed from localStorage', e);
-    }
-    try {
-      const savedStage = localStorage.getItem('easterEggMutationStage');
-      if (savedStage !== null) {
-        setMutationStage(parseInt(savedStage, 10));
-      }
-    } catch (e) {
-      console.warn('Failed to load mutationStage from localStorage', e);
-    }
-  }, []);
-
-  // Save to localStorage when sectionsViewed or mutationStage changes
   useEffect(() => {
     try {
       localStorage.setItem('easterEggSectionsViewed', JSON.stringify(sectionsViewed));
-    } catch (e) {
-      console.warn('Failed to save sectionsViewed to localStorage', e);
+    } catch {
+      // ignore storage errors
     }
   }, [sectionsViewed]);
 
   useEffect(() => {
     try {
       localStorage.setItem('easterEggMutationStage', mutationStage.toString());
-    } catch (e) {
-      console.warn('Failed to save mutationStage to localStorage', e);
+    } catch {
+      // ignore storage errors
     }
   }, [mutationStage]);
 
-  // Reset idle time on mousemove or keydown
   const resetIdleTime = useCallback(() => {
-    setIdleTime(0);
-    // Clear existing interval
-    if (idleTimerRef.current) {
-      clearInterval(idleTimerRef.current);
-    }
-    // Set a new interval to increment idle time every second
-    idleTimerRef.current = setInterval(() => {
-      setIdleTime((prev) => prev + 1);
-    }, 1000);
+    idleTimeRef.current = 0;
+    setIdleTime((prev) => (prev === 0 ? prev : 0));
   }, []);
 
-  // Start idle timer on mount
   useEffect(() => {
-    resetIdleTime();
-    return () => {
-      if (idleTimerRef.current) {
-        clearInterval(idleTimerRef.current);
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      idleTimeRef.current += 1;
+      setIdleTime(idleTimeRef.current);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const processMouseMove = () => {
+      rafPendingRef.current = false;
+      const coords = pendingEventRef.current;
+      if (!coords) return;
+
+      const now = performance.now();
+      const lastTime = lastMoveTimeRef.current;
+      if (lastTime > 0) {
+        const dt = (now - lastTime) / 1000;
+        if (dt > 0) {
+          const dx = coords.x - lastMousePosRef.current.x;
+          const dy = coords.y - lastMousePosRef.current.y;
+          const velocity = Math.sqrt(dx * dx + dy * dy) / dt;
+          setMouseVelocity(velocity);
+        }
+      }
+      lastMousePosRef.current = coords;
+      lastMoveTimeRef.current = now;
+      setMousePos(coords);
+    };
+
+    const handleMouseMove = (e) => {
+      if (idleTimeRef.current !== 0) {
+        idleTimeRef.current = 0;
+        setIdleTime(0);
+      }
+      pendingEventRef.current = { x: e.clientX, y: e.clientY };
+      if (!rafPendingRef.current) {
+        rafPendingRef.current = true;
+        requestAnimationFrame(processMouseMove);
       }
     };
-  }, [resetIdleTime]);
 
-  // Mouse move listener for velocity and reset idle time
-  const handleMouseMove = useCallback((e) => {
-    resetIdleTime();
-
-    const now = performance.now();
-    const lastTime = lastMoveTimeRef.current;
-    if (lastTime > 0) {
-      const dt = (now - lastTime) / 1000; // seconds
-      if (dt > 0) {
-        const dx = e.clientX - lastMousePosRef.current.x;
-        const dy = e.clientY - lastMousePosRef.current.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        const velocity = distance / dt; // pixels per second
-        velocityRef.current = velocity;
-        setMouseVelocity(velocity);
+    const handleKeyDown = (e) => {
+      if (idleTimeRef.current !== 0) {
+        idleTimeRef.current = 0;
+        setIdleTime(0);
       }
-    }
-    lastMousePosRef.current = { x: e.clientX, y: e.clientY };
-    lastMoveTimeRef.current = now;
-    setMousePos({ x: e.clientX, y: e.clientY });
-  }, [resetIdleTime]);
+      setModifierKeys({
+        ctrl: e.ctrlKey,
+        shift: e.shiftKey,
+        alt: e.altKey,
+        meta: e.metaKey,
+      });
 
-  // Keydown listener for modifier keys, reset idle time, and hotkeys
-  const handleKeyDown = useCallback((e) => {
-    resetIdleTime();
-    setModifierKeys((prev) => ({
-      ctrl: e.ctrlKey,
-      shift: e.shiftKey,
-      alt: e.altKey,
-      meta: e.metaKey,
-    }));
+      hotkeysRef.current.forEach(({ ctrl, shift, alt, meta, key, callback }) => {
+        if (
+          ctrl === e.ctrlKey &&
+          shift === e.shiftKey &&
+          alt === e.altKey &&
+          meta === e.metaKey &&
+          key === e.key.toLowerCase()
+        ) {
+          callback(e);
+        }
+      });
+    };
 
-    // Check hotkeys
-    hotkeys.forEach(({ ctrl, shift, alt, meta, key, callback }) => {
-      if (
-        ctrl === e.ctrlKey &&
-        shift === e.shiftKey &&
-        alt === e.altKey &&
-        meta === e.metaKey &&
-        key.toLowerCase() === e.key.toLowerCase()
-      ) {
-        callback(e);
-      }
-    });
-  }, [resetIdleTime, hotkeys]);
+    const handleKeyUp = (e) => {
+      setModifierKeys({
+        ctrl: e.ctrlKey,
+        shift: e.shiftKey,
+        alt: e.altKey,
+        meta: e.metaKey,
+      });
+    };
 
-  // Keyup listener for modifier keys
-  const handleKeyUp = useCallback((e) => {
-    setModifierKeys((prev) => ({
-      ctrl: e.ctrlKey,
-      shift: e.shiftKey,
-      alt: e.altKey,
-      meta: e.metaKey,
-    }));
-  }, []);
-
-  // Attach event listeners
-  useEffect(() => {
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
+
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [handleMouseMove, handleKeyDown, handleKeyUp]);
+  }, []);
 
-  // IntersectionObserver for sections
-  const observeSections = useCallback(() => {
+  // Observe sections lazily after initial paint
+  useEffect(() => {
     const sections = ['hero', 'about', 'skills', 'projects', 'hackathons', 'education', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const sectionId = entry.target.id;
-            setSectionsViewed((prev) => {
-              if (!prev.includes(sectionId)) {
-                return [...prev, sectionId];
-              }
-              return prev;
-            });
+            setSectionsViewed((prev) =>
+              prev.includes(sectionId) ? prev : [...prev, sectionId]
+            );
           }
         });
       },
-      { threshold: 0.1 } // Trigger when 10% visible
+      { threshold: 0.1 }
     );
 
-    sections.forEach((id) => {
-      const element = document.getElementById(id);
-      if (element) {
-        observer.observe(element);
-      }
-    });
+    const attach = () => {
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    };
 
-    return () => observer.disconnect();
+    attach();
+    const timer = setTimeout(attach, 300);
+
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
   }, []);
 
-  useEffect(() => {
-    const obs = observeSections();
-    return () => {
-      if (obs) obs();
-    };
-  }, [observeSections]);
-
-  // Expose functions to update click counts
   const incrementAvatarClick = useCallback(() => {
     setAvatarClickCount((prev) => prev + 1);
   }, []);
@@ -202,40 +198,83 @@ export const EasterEggProvider = ({ children }) => {
     setLogoClickCount((prev) => prev + 1);
   }, []);
 
-  // Expose function to register hotkeys
   const registerHotkey = useCallback(({ ctrl, shift, alt, meta, key }, callback) => {
-    setHotkeys((prev) => [
-      ...prev,
-      { ctrl, shift, alt, meta, key: key.toLowerCase(), callback },
-    ]);
+    const entry = {
+      ctrl: !!ctrl,
+      shift: !!shift,
+      alt: !!alt,
+      meta: !!meta,
+      key: key.toLowerCase(),
+      callback,
+    };
+    hotkeysRef.current = [...hotkeysRef.current, entry];
+    return () => {
+      hotkeysRef.current = hotkeysRef.current.filter((h) => h !== entry);
+    };
   }, []);
 
-  const value = {
-    avatarClickCount,
-    logoClickCount,
-    idleTime,
-    mouseVelocity,
-    mousePos,
-    sectionsViewed,
-    mutationStage,
-    modifierKeys,
-    incrementAvatarClick,
-    incrementLogoClick,
-    resetIdleTime,
-    setSectionsViewed,
-    setMutationStage,
-    registerHotkey,
-  };
+  // Stable actions context so main UI sections do NOT re-render on idle/mousemove
+  const actionsValue = useMemo(
+    () => ({
+      avatarClickCount,
+      logoClickCount,
+      incrementAvatarClick,
+      incrementLogoClick,
+      resetIdleTime,
+      setSectionsViewed,
+      setMutationStage,
+      registerHotkey,
+    }),
+    [
+      avatarClickCount,
+      logoClickCount,
+      incrementAvatarClick,
+      incrementLogoClick,
+      resetIdleTime,
+      registerHotkey,
+    ]
+  );
+
+  const telemetryValue = useMemo(
+    () => ({
+      ...actionsValue,
+      idleTime,
+      mouseVelocity,
+      mousePos,
+      sectionsViewed,
+      mutationStage,
+      modifierKeys,
+    }),
+    [
+      actionsValue,
+      idleTime,
+      mouseVelocity,
+      mousePos,
+      sectionsViewed,
+      mutationStage,
+      modifierKeys,
+    ]
+  );
 
   return (
-    <EasterEggContext.Provider value={value}>
-      {children}
-    </EasterEggContext.Provider>
+    <EasterEggActionsContext.Provider value={actionsValue}>
+      <EasterEggTelemetryContext.Provider value={telemetryValue}>
+        {children}
+      </EasterEggTelemetryContext.Provider>
+    </EasterEggActionsContext.Provider>
   );
 };
 
+export const useEasterEggActions = () => {
+  const context = useContext(EasterEggActionsContext);
+  if (!context) {
+    throw new Error('useEasterEggActions must be used within an EasterEggProvider');
+  }
+  return context;
+};
+
 export const useEasterEgg = () => {
-  const context = useContext(EasterEggContext);
+  const context = useContext(EasterEggTelemetryContext);
   if (!context) {
     throw new Error('useEasterEgg must be used within an EasterEggProvider');
   }

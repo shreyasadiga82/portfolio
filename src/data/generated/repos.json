@@ -1,8 +1,12 @@
 {
-  "generatedAt": "2026-12-06T09:17:57.373Z",
+  "generatedAt": "2026-12-06T10:00:22.636Z",
   "githubUser": "shreyasadiga82",
   "totalFetched": 11,
   "excludedStructural": [
+    {
+      "name": "portfolio",
+      "reason": "hiddenRepos"
+    },
     {
       "name": "campus-marketplace",
       "reason": "hiddenRepos"
@@ -10,13 +14,25 @@
     {
       "name": "inkloom",
       "reason": "fork"
-    },
-    {
-      "name": "portfolio",
-      "reason": "hiddenRepos"
     }
   ],
-  "hiddenLowQuality": [],
+  "hiddenLowQuality": [
+    {
+      "name": "AcademyX",
+      "score": -33,
+      "size": 0
+    },
+    {
+      "name": "todo-list-using-python-",
+      "score": 19,
+      "size": 6
+    },
+    {
+      "name": "1.numberguessusing_python",
+      "score": 19,
+      "size": 5
+    }
+  ],
   "repos": [
     {
       "slug": "resqtron",
@@ -98,7 +114,7 @@
       "name": "NebulaRelay",
       "title": "NebulaRelay: Drift Core",
       "tagline": "2D Space Courier Game (Unity 6)",
-      "description": "Zero-gravity 2D sci-fi courier game built in Unity 6 (C#, URP 2D) featuring 10 sectors, 40 missions, 4 difficulty modes, checkpoint gates, asteroid hazards, soft-docking, and an automated test suite (48/48 passing).",
+      "description": "Nebula Relay: The Last Signal - 2D Space Physics-Puzzle Game (Unity 6 LTS, URP 2D, C#)",
       "repoDescription": "Nebula Relay: The Last Signal - 2D Space Physics-Puzzle Game (Unity 6 LTS, URP 2D, C#)",
       "url": "https://github.com/shreyasadiga82/NebulaRelay",
       "homepage": "",
@@ -179,7 +195,7 @@
       "name": "smart_attendance",
       "title": "Smart Face Recognition Attendance System",
       "tagline": "Biometric PWA & Raspberry Pi Attendance",
-      "description": "Mobile-friendly PWA with face recognition (OpenCV / deep learning), FastAPI backend, SQLite, Raspberry Pi hardware integration, and WhatsApp/email notifications.",
+      "description": "Next-gen biometric face recognition & IoT attendance tracking platform powered by FastAPI, React PWA, and Raspberry Pi 3",
       "repoDescription": "Next-gen biometric face recognition & IoT attendance tracking platform powered by FastAPI, React PWA, and Raspberry Pi 3",
       "url": "https://github.com/shreyasadiga82/smart_attendance",
       "homepage": "",

@@ -12,6 +12,8 @@ const CommandPalette = ({ open, onOpenChange }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [toast, setToast] = useState('');
   const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const keyboardNavRef = useRef(false);
   const navigate = useNavigate();
   const { search } = useLocation();
   const { repos } = useRepos({ liveRefresh: false });
@@ -125,8 +127,18 @@ const CommandPalette = ({ open, onOpenChange }) => {
     );
   }, [actions, query]);
 
+  useEffect(() => {
+    if (!open || !keyboardNavRef.current || !listRef.current) return;
+    keyboardNavRef.current = false;
+    const activeEl = listRef.current.querySelector(`[data-cmdk-index="${activeIndex}"]`);
+    if (activeEl) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [open, activeIndex, filtered.length]);
+
   const runItem = (item) => {
     if (!item) return;
+    unlockScroll('command-palette');
     onOpenChange(false);
     item.run();
   };
@@ -134,9 +146,11 @@ const CommandPalette = ({ open, onOpenChange }) => {
   const handleInputKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
+      keyboardNavRef.current = true;
       setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
+      keyboardNavRef.current = true;
       setActiveIndex((prev) =>
         filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0
       );
@@ -156,7 +170,7 @@ const CommandPalette = ({ open, onOpenChange }) => {
           aria-label="Command palette"
           onClick={() => onOpenChange(false)}
         >
-          <div className="cmdk-dialog" onClick={(e) => e.stopPropagation()}>
+          <div className="cmdk-dialog" data-lenis-prevent="" onClick={(e) => e.stopPropagation()}>
             <div className="cmdk-input-wrap">
               <span
                 style={{
@@ -200,7 +214,13 @@ const CommandPalette = ({ open, onOpenChange }) => {
               </button>
             </div>
 
-            <div className="cmdk-list" role="listbox" aria-label="Command options">
+            <div
+              ref={listRef}
+              className="cmdk-list"
+              data-lenis-prevent=""
+              role="listbox"
+              aria-label="Command options"
+            >
               {filtered.length === 0 ? (
                 <div
                   style={{
@@ -218,6 +238,7 @@ const CommandPalette = ({ open, onOpenChange }) => {
                     key={item.id}
                     type="button"
                     role="option"
+                    data-cmdk-index={idx}
                     aria-selected={idx === activeIndex}
                     onClick={() => runItem(item)}
                     onMouseEnter={() => setActiveIndex(idx)}

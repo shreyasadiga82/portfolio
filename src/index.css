@@ -1838,6 +1838,9 @@ button {
 .cmdk-dialog {
   width: 100%;
   max-width: 560px;
+  max-height: calc(100dvh - 5rem);
+  display: flex;
+  flex-direction: column;
   background: var(--dark);
   color: var(--text-on-dark);
   border: 1px solid rgba(210, 255, 0, 0.35);
@@ -1865,9 +1868,29 @@ button {
 }
 
 .cmdk-list {
+  flex: 1;
+  min-height: 0;
   max-height: 55vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(210, 255, 0, 0.35) transparent;
   padding: 0.5rem;
+}
+
+.cmdk-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cmdk-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cmdk-list::-webkit-scrollbar-thumb {
+  background: rgba(210, 255, 0, 0.35);
+  border-radius: 999px;
 }
 
 .cmdk-item {

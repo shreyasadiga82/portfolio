@@ -25,8 +25,30 @@ const formatEventLabel = (ev) => {
 const GitHubActivity = () => {
   const [data, setData] = useState(GITHUB_FALLBACK);
   const [sourceState, setSourceState] = useState('loading'); // loading | live | fallback
+  const [shouldFetch, setShouldFetch] = useState(false);
 
   useEffect(() => {
+    const el = document.getElementById('github');
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldFetch(true);
+      return undefined;
+    }
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldFetch(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!shouldFetch) return undefined;
     let cancelled = false;
 
     const loadGitHub = async () => {
@@ -102,7 +124,7 @@ const GitHubActivity = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [shouldFetch]);
 
   const languages = Array.from(
     new Set(data.repos.map((r) => r.language).filter(Boolean))

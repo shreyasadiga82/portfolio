@@ -192,10 +192,10 @@ const Navbar = ({ onOpenCommandPalette }) => {
               type="button"
               onClick={onOpenCommandPalette}
               className="cmdk-trigger-btn"
-              aria-label="Open command palette (Ctrl+K)"
+              aria-label="Open command palette"
               title="Command Palette (Ctrl+K)"
             >
-              ⌘K
+              <span aria-hidden="true">⌘K</span>
             </button>
           )}
           <a

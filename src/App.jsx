@@ -34,17 +34,33 @@ function App() {
   const [cmdkOpen, setCmdkOpen] = useState(false);
 
   useEffect(() => {
+    let mounted = false;
     let idleId;
     let timeoutId;
-    const mountEggs = () => setEggsMounted(true);
+
+    const mountEggs = () => {
+      if (mounted) return;
+      mounted = true;
+      setEggsMounted(true);
+      window.removeEventListener('pointerdown', mountEggs);
+      window.removeEventListener('keydown', mountEggs);
+      window.removeEventListener('scroll', mountEggs);
+    };
+
+    window.addEventListener('pointerdown', mountEggs, { passive: true, once: true });
+    window.addEventListener('keydown', mountEggs, { passive: true, once: true });
+    window.addEventListener('scroll', mountEggs, { passive: true, once: true });
 
     if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(mountEggs, { timeout: 1500 });
+      idleId = window.requestIdleCallback(mountEggs, { timeout: 5500 });
     } else {
-      timeoutId = window.setTimeout(mountEggs, 600);
+      timeoutId = window.setTimeout(mountEggs, 5500);
     }
 
     return () => {
+      window.removeEventListener('pointerdown', mountEggs);
+      window.removeEventListener('keydown', mountEggs);
+      window.removeEventListener('scroll', mountEggs);
       if (idleId && typeof window.cancelIdleCallback === 'function') {
         window.cancelIdleCallback(idleId);
       }

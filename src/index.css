@@ -55,7 +55,7 @@ body {
   overflow-x: clip;
 }
 
-section[id] {
+html:not(.lenis) section[id] {
   scroll-margin-top: var(--header-height);
 }
 

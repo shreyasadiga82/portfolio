@@ -41,12 +41,7 @@ const Hero = () => {
 
       {/* Main stage: headline + CTAs + portrait */}
       <div className="hero-stage">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-intro"
-        >
+        <div className="hero-intro">
           <h1 className="hero-headline">
             AI/ML &amp;{' '}
             <span className="section-title-stroke">FULL-STACK</span>{' '}
@@ -86,13 +81,11 @@ const Hero = () => {
               </button>
             )}
           </div>
-        </motion.div>
+        </div>
 
         {/* Hero Portrait with optional swap on hover/tap */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 24 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          initial={false}
           onAnimationComplete={() => setIntroDone(true)}
           style={{
             y: reducedMotion ? 0 : parallaxY,

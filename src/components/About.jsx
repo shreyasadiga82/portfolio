@@ -30,8 +30,8 @@ const About = () => {
                 <img
                   src="/download.png"
                   alt="Shreyas Adiga working at desk"
-                  width={1536}
-                  height={1024}
+                  width={840}
+                  height={560}
                   loading="lazy"
                   decoding="async"
                 />

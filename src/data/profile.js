@@ -25,7 +25,7 @@ export const PROFILE = {
   resumeUrl: '/resume.pdf',
   resumeDownloadName: 'Shreyas-Adiga-Resume.pdf',
   heroAltPortrait: null, // TODO(shreyas): Optional alternate portrait path in /public
-  birthdayMMDD: '05-15', // TODO(shreyas): set real MM-DD
+  birthdayMMDD: '12-24', // TODO(shreyas): set real MM-DD
 };
 
 export function getGmailComposeUrl({ subject = '', body = '' } = {}) {

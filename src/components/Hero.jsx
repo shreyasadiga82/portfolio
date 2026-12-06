@@ -62,24 +62,13 @@ const Hero = () => {
             >
               VIEW PROJECTS ↓
             </a>
-            {PROFILE.hasResume ? (
-              <a
-                href={PROFILE.resumeUrl}
-                download
-                className="btn btn-outline-dark"
-              >
-                DOWNLOAD RESUME ↗
-              </a>
-            ) : (
-              <button
-                type="button"
-                disabled
-                title="Resume PDF will be added soon"
-                className="btn btn-outline-dark"
-              >
-                RESUME (COMING SOON)
-              </button>
-            )}
+            <a
+              href={PROFILE.resumeUrl}
+              download={PROFILE.resumeDownloadName}
+              className="btn btn-outline-dark"
+            >
+              DOWNLOAD RESUME ↗
+            </a>
           </div>
         </div>
 

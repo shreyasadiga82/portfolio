@@ -102,17 +102,12 @@ const CommandPalette = ({ open, onOpenChange }) => {
       {
         id: 'act-resume',
         group: 'Action',
-        label: PROFILE.hasResume ? 'Download Resume (PDF)' : 'Resume (Coming Soon)',
+        label: 'Download Resume (PDF)',
         run: () => {
-          if (PROFILE.hasResume) {
-            const a = document.createElement('a');
-            a.href = PROFILE.resumeUrl;
-            a.download = '';
-            a.click();
-          } else {
-            setToast('Resume PDF coming soon');
-            setTimeout(() => setToast(''), 2500);
-          }
+          const a = document.createElement('a');
+          a.href = PROFILE.resumeUrl;
+          a.download = PROFILE.resumeDownloadName;
+          a.click();
         },
       },
     ];

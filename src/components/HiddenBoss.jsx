@@ -66,42 +66,26 @@ const HiddenBoss = () => {
             You've defeated the Guardian of the Portfolio!<br/>
             As a reward, access your resume download below.
           </p>
-          {PROFILE.hasResume ? (
-            <a
-              href={PROFILE.resumeUrl}
-              download
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                display: 'inline-block',
-                background: '#00ff00',
-                color: '#000',
-                padding: '0.75rem 2rem',
-                borderRadius: '4px',
-                fontWeight: '800',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                textDecoration: 'none',
-                transition: 'all 0.3s ease',
-                boxShadow: '0 0 15px rgba(0, 255, 0, 0.5)',
-              }}
-            >
-              DOWNLOAD RESUME
-            </a>
-          ) : (
-            <span
-              style={{
-                display: 'inline-block',
-                border: '1px solid #00ff00',
-                color: '#00ff00',
-                padding: '0.75rem 1.5rem',
-                borderRadius: '4px',
-                fontWeight: '700',
-                textTransform: 'uppercase',
-              }}
-            >
-              RESUME COMING SOON
-            </span>
-          )}
+          <a
+            href={PROFILE.resumeUrl}
+            download={PROFILE.resumeDownloadName}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              display: 'inline-block',
+              background: '#00ff00',
+              color: '#000',
+              padding: '0.75rem 2rem',
+              borderRadius: '4px',
+              fontWeight: '800',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              textDecoration: 'none',
+              transition: 'all 0.3s ease',
+              boxShadow: '0 0 15px rgba(0, 255, 0, 0.5)',
+            }}
+          >
+            DOWNLOAD RESUME
+          </a>
           <p style={{ marginTop: '1.5rem', fontSize: '0.9rem', opacity: 0.8 }}>
             (Click anywhere to close)
           </p>

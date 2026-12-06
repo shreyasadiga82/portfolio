@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/fetch-repos.mjs && node scripts/check-placeholders.js",
+    "prebuild": "node scripts/fetch-repos.mjs && node scripts/check-placeholders.js && node scripts/generate-resume.mjs",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"

@@ -1,5 +1,4 @@
-// TODO(shreyas): Add public/resume.pdf when ready; the UI detects it automatically at build time.
-// TODO(shreyas): Add a distinct alternate portrait photo if you want the Hero image to swap on hover/tap.
+// Personal profile data (single source of truth for site & resume generator).
 
 export const PROFILE = {
   name: 'Shreyas Adiga',
@@ -19,7 +18,7 @@ export const PROFILE = {
   linkedinUrl: 'https://linkedin.com/in/shreyas-adiga-2b5345384',
   siteUrl: 'https://shreyasadiga82.netlify.app',
   resumeUrl: '/resume.pdf',
-  hasResume: typeof __HAS_RESUME__ !== 'undefined' ? __HAS_RESUME__ : false,
+  resumeDownloadName: 'Shreyas-Adiga-Resume.pdf',
   heroAltPortrait: null, // TODO(shreyas): Optional alternate portrait path in /public
   birthdayMMDD: '05-15', // TODO(shreyas): set real MM-DD
 };

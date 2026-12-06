@@ -1,27 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { PROFILE } from '../data/profile';
-
-const educationList = [
-  {
-    degree: PROFILE.degree,
-    institution: `${PROFILE.university}, Bangalore`,
-    year: PROFILE.batch,
-    status: 'CURRENTLY ENROLLED',
-  },
-  {
-    degree: '12th Grade (Pre-University)',
-    institution: 'EXCELLENT PU College',
-    year: '2023 – 2025',
-    status: 'QUALIFIED',
-  },
-  {
-    degree: '10th Grade',
-    institution: 'Govt High School, Halady',
-    year: '2023',
-    status: 'QUALIFIED',
-  },
-];
+import { EDUCATION_LIST } from '../data/education';
 
 const Education = () => {
   return (
@@ -43,7 +22,7 @@ const Education = () => {
         </motion.div>
 
         <div className="edu-list">
-          {educationList.map((edu, i) => (
+          {EDUCATION_LIST.map((edu, i) => (
             <motion.div
               key={edu.degree}
               initial={{ opacity: 0, y: 20 }}
@@ -58,9 +37,7 @@ const Education = () => {
               </div>
 
               <div className="edu-meta">
-                <span
-                  className={`edu-status${i === 0 ? ' edu-status--active' : ''}`}
-                >
+                <span className={`edu-status${i === 0 ? ' edu-status--active' : ''}`}>
                   {edu.status}
                 </span>
                 <span className="edu-year">{edu.year}</span>

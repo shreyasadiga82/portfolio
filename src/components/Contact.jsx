@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaPhone, FaEnvelope, FaLinkedin, FaGithub, FaCheckCircle, FaCopy } from 'react-icons/fa';
-import { PROFILE } from '../data/profile';
+import { PROFILE, getGmailComposeUrl } from '../data/profile';
 
 const contacts = [
   { icon: FaGithub, label: 'GITHUB', value: 'github.com/shreyasadiga82', href: PROFILE.githubUrl },
   { icon: FaLinkedin, label: 'LINKEDIN', value: 'linkedin.com/in/shreyas-adiga', href: PROFILE.linkedinUrl },
-  { icon: FaEnvelope, label: 'EMAIL', value: PROFILE.email, href: `mailto:${PROFILE.email}` },
+  { icon: FaEnvelope, label: 'EMAIL', value: PROFILE.email, href: PROFILE.gmailComposeUrl },
   { icon: FaPhone, label: 'PHONE', value: PROFILE.phone, href: PROFILE.phoneHref },
 ];
 
@@ -23,28 +23,24 @@ const Contact = () => {
       setCopiedToast(true);
       setTimeout(() => setCopiedToast(false), 2600);
     } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
+      window.open(PROFILE.gmailComposeUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
-  const buildMailtoHref = () => {
+  const buildGmailFallbackHref = () => {
     const name = formState.name.trim();
     const email = formState.email.trim();
     const message = formState.message.trim();
-    const subject = encodeURIComponent(
-      name ? `[Portfolio] Message from ${name}` : '[Portfolio] Hello Shreyas'
-    );
-    const body = encodeURIComponent(
-      [
-        name ? `Name: ${name}` : '',
-        email ? `Email: ${email}` : '',
-        '',
-        message,
-      ]
-        .filter((line, idx) => line !== '' || idx === 2)
-        .join('\n')
-    );
-    return `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    const subject = name ? `[Portfolio] Message from ${name}` : '[Portfolio] Hello Shreyas';
+    const body = [
+      name ? `Name: ${name}` : '',
+      email ? `Email: ${email}` : '',
+      '',
+      message,
+    ]
+      .filter((line, idx) => line !== '' || idx === 2)
+      .join('\n');
+    return getGmailComposeUrl({ subject, body });
   };
 
   const handleSubmit = async (e) => {
@@ -287,11 +283,13 @@ const Contact = () => {
                     <p>{errorMsg}</p>
                     {showMailtoFallback && (
                       <a
-                        href={buildMailtoHref()}
+                        href={buildGmailFallbackHref()}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="btn btn-outline-light"
                         style={{ marginTop: '0.75rem', minHeight: '40px' }}
                       >
-                        OPEN IN MAIL APP ↗
+                        OPEN IN GMAIL ↗
                       </a>
                     )}
                   </div>

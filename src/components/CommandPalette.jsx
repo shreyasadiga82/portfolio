@@ -97,7 +97,7 @@ const CommandPalette = ({ open, onOpenChange }) => {
             setToast(`Copied ${PROFILE.email}`);
             setTimeout(() => setToast(''), 2500);
           } catch {
-            window.location.href = `mailto:${PROFILE.email}`;
+            window.open(PROFILE.gmailComposeUrl, '_blank', 'noopener,noreferrer');
           }
         },
       },

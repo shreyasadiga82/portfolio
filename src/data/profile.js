@@ -15,6 +15,7 @@ export const PROFILE = {
   location: 'Bangalore, India',
   availability: 'Open to AI/ML & Full-stack internships',
   email: 'shreyasadiga82@gmail.com',
+  gmailComposeUrl: 'https://mail.google.com/mail/?view=cm&fs=1&to=shreyasadiga82@gmail.com',
   phone: '+91 90195 62089',
   phoneHref: 'tel:+919019562089',
   githubUsername: 'shreyasadiga82',
@@ -26,3 +27,14 @@ export const PROFILE = {
   heroAltPortrait: null, // TODO(shreyas): Optional alternate portrait path in /public
   birthdayMMDD: '05-15', // TODO(shreyas): set real MM-DD
 };
+
+export function getGmailComposeUrl({ subject = '', body = '' } = {}) {
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: PROFILE.email,
+  });
+  if (subject) params.set('su', subject);
+  if (body) params.set('body', body);
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}

@@ -17,7 +17,7 @@ const FOOTER_PAGES = [
 const FOOTER_SOCIALS = [
   { label: 'GITHUB', href: PROFILE.githubUrl },
   { label: 'LINKEDIN', href: PROFILE.linkedinUrl },
-  { label: 'EMAIL', href: `mailto:${PROFILE.email}` },
+  { label: 'EMAIL', href: PROFILE.gmailComposeUrl },
 ];
 
 const Footer = () => {

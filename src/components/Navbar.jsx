@@ -18,7 +18,7 @@ const NAV_LINKS = [
 const SOCIALS = [
   { label: 'GITHUB', href: PROFILE.githubUrl },
   { label: 'LINKEDIN', href: PROFILE.linkedinUrl },
-  { label: 'EMAIL', href: `mailto:${PROFILE.email}` },
+  { label: 'EMAIL', href: PROFILE.gmailComposeUrl },
 ];
 
 const Navbar = ({ onOpenCommandPalette }) => {

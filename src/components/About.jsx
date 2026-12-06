@@ -16,46 +16,7 @@ const About = () => {
         </div>
 
         <div className="about-grid">
-          {/* Photo — top left on desktop */}
-          <motion.div
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ duration: 0.65 }}
-            className="about-photo-col"
-          >
-            <div className="about-photo-caption">BANGALORE, 2026</div>
-            <div className="about-photo-frame">
-              <picture>
-                <source srcSet="/download.webp" type="image/webp" />
-                <img
-                  src="/download.png"
-                  alt="Shreyas Adiga working at desk"
-                  width={840}
-                  height={560}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-            </div>
-          </motion.div>
-
-          {/* Quote — top right on desktop */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ duration: 0.7 }}
-            className="about-quote-col"
-          >
-            <p className="about-quote">
-              It doesn&apos;t matter <strong>where</strong> you start,
-              it&apos;s <strong>how</strong> you progress from there.
-            </p>
-            <div className="about-signature">— {PROFILE.shortMark}</div>
-          </motion.div>
-
-          {/* About text — bottom left on desktop */}
+          {/* About text — left column on desktop */}
           <motion.div
             initial={{ opacity: 0, clipPath: 'inset(100% 0 0 0)' }}
             whileInView={{ opacity: 1, clipPath: 'inset(0% 0 0 0)' }}
@@ -88,12 +49,12 @@ const About = () => {
             </div>
           </motion.div>
 
-          {/* Second quote — bottom right on desktop */}
+          {/* Personal note — right column on desktop */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ duration: 0.7, delay: 0.2 }}
+            transition={{ duration: 0.7, delay: 0.15 }}
             className="about-secondary-col"
           >
             <p className="about-quote-secondary">

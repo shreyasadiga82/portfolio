@@ -86,7 +86,7 @@ const About = () => {
               color: '#8a8a7a',
               marginBottom: '0.5rem',
             }}>
-              BANGALORE, 2025
+              BANGALORE, 2026
             </div>
             <div style={{
               width: '100%',

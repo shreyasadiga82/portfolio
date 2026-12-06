@@ -125,7 +125,7 @@ const Navbar = () => {
             className="menu-photo-side"
             >
               <img
-                src="/shreyas_hero.png?v=2"
+                src="/shreyas_portrait.png?v=2"
                 alt="Shreyas Adiga"
                 style={{
                   width: '80%', height: '80%',

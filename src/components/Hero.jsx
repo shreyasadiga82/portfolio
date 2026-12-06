@@ -98,7 +98,7 @@ const Hero = () => {
           />
           {/* Hover Image (Helmet/Lifestyle swap) */}
           <img
-            src="/shreyas_hero.png?v=2"
+            src="/shreyas_portrait.png?v=2"
             alt="Shreyas Adiga Alternate"
             className="hero-hover-image"
             style={{

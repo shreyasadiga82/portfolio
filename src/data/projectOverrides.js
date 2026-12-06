@@ -56,4 +56,12 @@ export const PROJECT_OVERRIDES = {
     title: 'LapLink',
     category: 'Tools',
   },
+  'todo-list-using-python-': {
+    title: 'CLI To-Do List Manager',
+    category: 'Tools',
+  },
+  '1.numberguessusing_python': {
+    title: 'Number Guessing Game',
+    category: 'Tools',
+  },
 };

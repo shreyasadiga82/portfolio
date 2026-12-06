@@ -209,11 +209,40 @@ async function main() {
     console.warn(`[fetch-repos] Warning: ${err.message}`);
     if (fs.existsSync(snapshotPath)) {
       const existing = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+      const reapplied = (existing.repos || []).map((repo) => {
+        const override = PROJECT_OVERRIDES[repo.name] || null;
+        return {
+          ...repo,
+          title: override?.title || repo.title,
+          tagline: override?.tagline || repo.tagline || '',
+          category: override?.category || repo.category,
+          role: override?.role || repo.role || '',
+          details: override?.details || repo.details || null,
+          rank: typeof override?.rank === 'number' ? override.rank : null,
+          description: repo.repoDescription || override?.description || repo.description || '',
+          homepage: override?.demo || repo.homepage || '',
+          image: override?.screenshot || repo.image || '',
+        };
+      });
+      const { ranked, hiddenLowQuality } = rankRepos(reapplied, PROJECTS_CONFIG);
+      const updated = {
+        ...existing,
+        repos: ranked,
+        hiddenLowQuality: hiddenLowQuality.map((r) => ({
+          name: r.name,
+          score: r.score,
+          size: r.size,
+        })),
+      };
+      fs.writeFileSync(snapshotPath, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
+      writeSitemap(ranked);
       console.warn(
-        `[fetch-repos] Keeping committed snapshot (${existing.repos?.length || 0} repos from ${existing.generatedAt || 'unknown'}).`
+        `[fetch-repos] Using committed snapshot (${ranked.length} published, ${hiddenLowQuality.length} hidden low-score, timestamp ${existing.generatedAt || 'unknown'}).`
       );
-      if (Array.isArray(existing.repos)) {
-        writeSitemap(existing.repos);
+      for (const r of ranked) {
+        console.log(
+          `  - #${ranked.indexOf(r) + 1} ${r.name} ("${r.title}") | score=${r.score}${r.rank !== null ? ` [rank=${r.rank}]` : ''}${r.isFeatured ? ' [PINNED/FEATURED]' : ''} | cat=${r.category}`
+        );
       }
       return;
     }

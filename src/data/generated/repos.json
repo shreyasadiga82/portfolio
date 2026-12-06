@@ -12,13 +12,7 @@
       "reason": "fork"
     }
   ],
-  "hiddenLowQuality": [
-    {
-      "name": "AcademyX",
-      "score": -33,
-      "size": 0
-    }
-  ],
+  "hiddenLowQuality": [],
   "repos": [
     {
       "slug": "resqtron",
@@ -244,7 +238,7 @@
     {
       "slug": "todo-list-using-python-",
       "name": "todo-list-using-python-",
-      "title": "Todo List Using Python",
+      "title": "CLI To-Do List Manager",
       "tagline": "",
       "description": "A simple command-line to-do list application built in Python. Users can add, remove, and view tasks while the program is running. This is Project #2 in my daily coding practice series.",
       "repoDescription": "",
@@ -277,7 +271,7 @@
     {
       "slug": "1.numberguessusing_python",
       "name": "1.numberguessusing_python",
-      "title": "1.Numberguessusing Python",
+      "title": "Number Guessing Game",
       "tagline": "",
       "description": "# Number Guessing Game 🎯  A simple Python CLI game where you guess a random number between 1-100,  with higher/lower hints until you get it right. Project #1 in my daily  coding practice series — built to practice loops, conditionals, and  user input handling.",
       "repoDescription": "# Number Guessing Game 🎯  A simple Python CLI game where you guess a random number between 1-100,  with higher/lower hints until you get it right. Project #1 in my daily  coding practice series — built to practice loops, conditionals, and  user input handling.",

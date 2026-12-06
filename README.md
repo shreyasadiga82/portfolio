@@ -49,6 +49,23 @@ Projects are sourced automatically from GitHub (`shreyasadiga82`) via `src/lib/r
 - **Live browser refresh:** `src/hooks/useRepos.js` renders the snapshot immediately and refreshes from the GitHub REST API (10-minute `sessionStorage` cache).
 - **Controlling visibility from GitHub:** add the topic `no-portfolio` to hide a repository or `portfolio-featured` to feature it. Add exact repo names to `hiddenRepos` in `src/data/projectsConfig.js` to exclude them permanently.
 
+### Project Quality Ranking (`SCORING_WEIGHTS` in `src/lib/repos.js`)
+
+Eligible repositories are ordered in three tiers:
+1. Manual `rank` overrides in `src/data/projectOverrides.js` (lowest number first).
+2. GitHub pinned repos (when `GITHUB_TOKEN` is set) and repos with topic `portfolio-featured`.
+3. Computed quality score (higher first, tie-break by latest `pushedAt`):
+   - `+25` live demo / `homepage` URL
+   - `+20` README ≥ 1500 chars (`+10` if ≥ 500 chars)
+   - `+15` repository description
+   - `+10` ≥ 3 GitHub topics
+   - `+up to 15` stars (`3` pts each)
+   - `+10` pushed within 30 days (`+6` within 90 days, `+3` within 365 days)
+   - `+10` README preview image / screenshot
+   - `+10` size ≥ 50 KB
+   - `-30` no description and no README; `-15` tiny repo (< 10 KB)
+   - Repos scoring below `minScoreThreshold` (`0`) are hidden automatically.
+
 ### Setting up Netlify Auto-Redeploy (`.github/workflows/refresh-site.yml`)
 
 1. In Netlify: **Site configuration → Build & deploy → Continuous deployment → Build hooks → Add build hook** (target branch `main`). Copy the webhook URL.

@@ -72,6 +72,16 @@ Eligible repositories are ordered in three tiers:
 2. In GitHub repo settings: **Settings → Secrets and variables → Actions → New repository secret** named `NETLIFY_BUILD_HOOK` with that webhook URL. The workflow runs every 6 hours, on `push` to `main`, and via manual dispatch.
 3. *(Optional)* In Netlify: **Environment variables → Add a variable** named `GITHUB_TOKEN` (a read-only personal access token). This raises the GitHub API build rate limit and enables fetching **pinned repositories** via GraphQL.
 
+### Setting up Direct Contact Email (SMTP via Netlify Function)
+
+Contact form submissions post to `/api/contact` (`netlify/functions/contact.mjs`), which sends messages directly to `shreyasadiga82@gmail.com` using Nodemailer + Gmail SMTP with `Reply-To` set to the sender's email:
+
+1. Enable **2-Step Verification** on your Google account and generate a 16-character **App Password** under Google Account → Security → App passwords.
+2. In Netlify: **Site configuration → Environment variables → Add a variable**:
+   - `SMTP_USER`: `shreyasadiga82@gmail.com`
+   - `SMTP_PASS`: your 16-character Gmail App Password
+   - *(Optional)* `CONTACT_TO_EMAIL`: `shreyasadiga82@gmail.com`
+
 ## Publishing Checklist
 
 1. **Publishing or enriching a GitHub project:**

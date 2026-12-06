@@ -14,6 +14,7 @@ const Contact = () => {
   const [formState, setFormState] = useState({ name: '', email: '', message: '', botField: '' });
   const [status, setStatus] = useState('idle'); // idle | submitting | success | error
   const [errorMsg, setErrorMsg] = useState('');
+  const [showMailtoFallback, setShowMailtoFallback] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -26,9 +27,30 @@ const Contact = () => {
     }
   };
 
+  const buildMailtoHref = () => {
+    const name = formState.name.trim();
+    const email = formState.email.trim();
+    const message = formState.message.trim();
+    const subject = encodeURIComponent(
+      name ? `[Portfolio] Message from ${name}` : '[Portfolio] Hello Shreyas'
+    );
+    const body = encodeURIComponent(
+      [
+        name ? `Name: ${name}` : '',
+        email ? `Email: ${email}` : '',
+        '',
+        message,
+      ]
+        .filter((line, idx) => line !== '' || idx === 2)
+        .join('\n')
+    );
+    return `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    setShowMailtoFallback(false);
 
     const trimmedName = formState.name.trim();
     const trimmedEmail = formState.email.trim();
@@ -49,30 +71,33 @@ const Contact = () => {
     setStatus('submitting');
 
     try {
-      const body = new URLSearchParams({
-        'form-name': 'contact',
-        'bot-field': formState.botField,
-        name: trimmedName,
-        email: trimmedEmail,
-        message: trimmedMessage,
-      }).toString();
-
-      const res = await fetch('/', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
+          botField: formState.botField,
+        }),
       });
 
-      if (!res.ok) {
-        throw new Error(`Form endpoint returned ${res.status}`);
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : null;
+
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || `Email endpoint returned ${res.status}`);
       }
 
       setStatus('success');
       setFormState({ name: '', email: '', message: '', botField: '' });
-    } catch {
+    } catch (err) {
       setStatus('error');
+      setShowMailtoFallback(true);
       setErrorMsg(
-        `Could not submit form from this environment. You can email ${PROFILE.email} directly.`
+        err?.message && !err.message.includes('returned 404')
+          ? `${err.message} You can also email ${PROFILE.email} directly.`
+          : `Email server is unavailable in this environment. You can send directly via your mail app or copy ${PROFILE.email}.`
       );
     }
   };
@@ -185,7 +210,7 @@ const Contact = () => {
                   MESSAGE SENT
                 </h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-muted-on-dark)', marginBottom: '1.25rem' }}>
-                  Thank you! Shreyas will respond to your message shortly.
+                  Delivered to {PROFILE.email}. Shreyas will respond to your message shortly.
                 </p>
                 <button
                   type="button"
@@ -197,20 +222,17 @@ const Contact = () => {
               </div>
             ) : (
               <form
-                name="contact"
-                method="POST"
-                data-netlify="true"
-                netlify-honeypot="bot-field"
                 onSubmit={handleSubmit}
                 noValidate
                 className="contact-form"
               >
-                <input type="hidden" name="form-name" value="contact" />
                 <p hidden>
                   <label>
                     Don&apos;t fill this out:{' '}
                     <input
                       name="bot-field"
+                      tabIndex={-1}
+                      autoComplete="off"
                       value={formState.botField}
                       onChange={(e) => setFormState({ ...formState, botField: e.target.value })}
                     />
@@ -262,7 +284,16 @@ const Contact = () => {
 
                 {status === 'error' && errorMsg && (
                   <div role="alert" className="form-status form-status--error">
-                    {errorMsg}
+                    <p>{errorMsg}</p>
+                    {showMailtoFallback && (
+                      <a
+                        href={buildMailtoHref()}
+                        className="btn btn-outline-light"
+                        style={{ marginTop: '0.75rem', minHeight: '40px' }}
+                      >
+                        OPEN IN MAIL APP ↗
+                      </a>
+                    )}
                   </div>
                 )}
 

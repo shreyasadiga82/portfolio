@@ -4,12 +4,15 @@ import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
+import NowStrip from './components/NowStrip';
 import Skills from './components/Skills';
 import Projects from './components/Projects';
+import GitHubActivity from './components/GitHubActivity';
 import Hackathons from './components/Hackathons';
 import Education from './components/Education';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import CommandPalette from './components/CommandPalette';
 
 const CustomCursor = lazy(() => import('./components/CustomCursor'));
 const MousePersonality = lazy(() => import('./components/MousePersonality'));
@@ -23,9 +26,12 @@ const MutationMode = lazy(() => import('./components/MutationMode'));
 const HiddenBoss = lazy(() => import('./components/HiddenBoss'));
 const BlackHole = lazy(() => import('./components/BlackHole'));
 const SecretLab = lazy(() => import('./components/SecretLab'));
+const ProjectDetail = lazy(() => import('./components/ProjectDetail'));
+const NotFound = lazy(() => import('./components/NotFound'));
 
 function App() {
   const [eggsMounted, setEggsMounted] = useState(false);
+  const [cmdkOpen, setCmdkOpen] = useState(false);
 
   useEffect(() => {
     let idleId;
@@ -71,7 +77,8 @@ function App() {
           </Suspense>
         )}
 
-        <Navbar />
+        <Navbar onOpenCommandPalette={() => setCmdkOpen(true)} />
+        <CommandPalette open={cmdkOpen} onOpenChange={setCmdkOpen} />
 
         <Routes>
           <Route
@@ -80,9 +87,11 @@ function App() {
               <>
                 <main id="main-content">
                   <Hero />
+                  <NowStrip />
                   <About />
                   <Skills />
                   <Projects />
+                  <GitHubActivity />
                   <Hackathons />
                   <Education />
                   <Contact />
@@ -92,10 +101,28 @@ function App() {
             }
           />
           <Route
+            path="/projects/:slug"
+            element={
+              <Suspense fallback={null}>
+                <ProjectDetail />
+                <Footer />
+              </Suspense>
+            }
+          />
+          <Route
             path="/secret-lab"
             element={
               <Suspense fallback={null}>
                 <SecretLab />
+              </Suspense>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <Suspense fallback={null}>
+                <NotFound />
+                <Footer />
               </Suspense>
             }
           />

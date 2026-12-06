@@ -21,7 +21,7 @@ const SOCIALS = [
   { label: 'EMAIL', href: `mailto:${PROFILE.email}` },
 ];
 
-const Navbar = () => {
+const Navbar = ({ onOpenCommandPalette }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
@@ -187,6 +187,17 @@ const Navbar = () => {
         </nav>
 
         <div className="header-actions">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              className="cmdk-trigger-btn"
+              aria-label="Open command palette (Ctrl+K)"
+              title="Command Palette (Ctrl+K)"
+            >
+              ⌘K
+            </button>
+          )}
           <a
             href="#contact"
             onClick={(e) => handleAnchor(e, '#contact')}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useEasterEgg } from '../context/EasterEggProvider';
+import { PROFILE } from '../data/profile';
 
 const HiddenBoss = () => {
   const { avatarClickCount } = useEasterEgg();
@@ -65,34 +66,42 @@ const HiddenBoss = () => {
             You've defeated the Guardian of the Portfolio!<br/>
             As a reward, access your resume download below.
           </p>
-          <a
-            href="/resume.pdf"
-            download
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              display: 'inline-block',
-              background: '#00ff00',
-              color: '#000',
-              padding: '0.75rem 2rem',
-              borderRadius: '4px',
-              fontWeight: '800',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              textDecoration: 'none',
-              transition: 'all 0.3s ease',
-              boxShadow: '0 0 15px rgba(0, 255, 0, 0.5)'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#00cc00';
-              e.currentTarget.style.boxShadow = '0 0 20px rgba(0, 255, 0, 0.7)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = '#00ff00';
-              e.currentTarget.style.boxShadow = '0 0 15px rgba(0, 255, 0, 0.5)';
-            }}
-          >
-            DOWNLOAD RESUME
-          </a>
+          {PROFILE.hasResume ? (
+            <a
+              href={PROFILE.resumeUrl}
+              download
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                display: 'inline-block',
+                background: '#00ff00',
+                color: '#000',
+                padding: '0.75rem 2rem',
+                borderRadius: '4px',
+                fontWeight: '800',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                textDecoration: 'none',
+                transition: 'all 0.3s ease',
+                boxShadow: '0 0 15px rgba(0, 255, 0, 0.5)',
+              }}
+            >
+              DOWNLOAD RESUME
+            </a>
+          ) : (
+            <span
+              style={{
+                display: 'inline-block',
+                border: '1px solid #00ff00',
+                color: '#00ff00',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '4px',
+                fontWeight: '700',
+                textTransform: 'uppercase',
+              }}
+            >
+              RESUME COMING SOON
+            </span>
+          )}
           <p style={{ marginTop: '1.5rem', fontSize: '0.9rem', opacity: 0.8 }}>
             (Click anywhere to close)
           </p>

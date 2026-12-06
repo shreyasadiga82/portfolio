@@ -78,7 +78,7 @@ Eligible repositories are ordered in three tiers:
    - Every public, non-fork, non-archived GitHub repository of `shreyasadiga82` syncs automatically (unless listed in `hiddenRepos` in `src/data/projectsConfig.js`, tagged `no-portfolio` on GitHub, or below `minScoreThreshold`).
    - Optionally add curated `title`, `tagline`, `category`, `role`, `rank`, `demo`, `screenshot`, or `details` (`problem`, `built`, `architecture`, `learned`) in `src/data/projectOverrides.js` keyed by exact GitHub repo name.
 2. **Un-drafting hackathons or Now-strip items:**
-   - Open `src/data/hackathons.js` or `src/data/now.js`, fill in every required field, remove any `TODO` text, and set `draft: false` (or remove `draft: true`). Draft entries render with a **DRAFT** badge in `npm run dev` and are hidden in `npm run build`.
+   - Open `src/data/hackathons.js` or `src/data/now.js`, fill in every required field, remove any `TODO` text, and set `draft: false` (or remove `draft: true`). Draft entries are hidden by default and only previewed in `npm run dev` with `?drafts=1` (showing a **DRAFT** badge).
 3. **How the `prebuild` pipeline works:**
    - Running `npm run build` executes `fetch-repos.mjs` (refreshes `src/data/generated/repos.json` and `public/sitemap.xml`), `check-placeholders.js` (fails if any published entry contains `"TODO"` or missing required fields), and `generate-resume.mjs` (generates `public/resume.pdf` or copies `public/resume-custom.pdf`).
 4. **Replacing the auto-generated resume:**

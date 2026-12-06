@@ -1,9 +1,12 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { NOW_ITEMS } from '../data/now';
-import { filterPublished } from '../utils/visibility';
+import { filterPublished, shouldShowDrafts } from '../utils/visibility';
 
 const NowStrip = () => {
-  const visibleItems = filterPublished(NOW_ITEMS);
+  const { search } = useLocation();
+  const showDrafts = shouldShowDrafts(search);
+  const visibleItems = filterPublished(NOW_ITEMS, showDrafts);
   if (visibleItems.length === 0) return null;
 
   return (
@@ -48,9 +51,7 @@ const NowStrip = () => {
                 <div className="now-card-label" style={{ marginBottom: 0 }}>
                   {item.label}
                 </div>
-                {import.meta.env.DEV && item.draft && (
-                  <span className="draft-badge">DRAFT</span>
-                )}
+                {showDrafts && item.draft && <span className="draft-badge">DRAFT</span>}
               </div>
               <h3 className="now-card-title">{item.title}</h3>
               {item.detail && <p className="now-card-detail">{item.detail}</p>}

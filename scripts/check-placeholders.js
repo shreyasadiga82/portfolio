@@ -12,7 +12,7 @@ const loadModule = async (relPath) => {
 
 const collectTodoMatches = (value, fieldPath, errors) => {
   if (typeof value === 'string') {
-    if (/\bTODO\b/.test(value) || /todo\(|todo:/i.test(value)) {
+    if (/\bTODO\b/i.test(value) || /todo\(|todo:/i.test(value)) {
       errors.push(`${fieldPath} contains "TODO": ${JSON.stringify(value)}`);
     }
     return;

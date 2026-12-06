@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { PROFILE } from '../data/profile';
 import { HACKATHONS } from '../data/hackathons';
 import { NOW_ITEMS } from '../data/now';
-import { filterPublished } from '../utils/visibility';
+import { filterPublished, shouldShowDrafts } from '../utils/visibility';
 import { useRepos } from '../hooks/useRepos';
 import { useSmoothScroll } from '../context/SmoothScrollProvider';
 
@@ -13,6 +13,7 @@ const CommandPalette = ({ open, onOpenChange }) => {
   const [toast, setToast] = useState('');
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const { search } = useLocation();
   const { repos } = useRepos({ liveRefresh: false });
   const { scrollTo, lockScroll, unlockScroll } = useSmoothScroll();
 
@@ -46,8 +47,9 @@ const CommandPalette = ({ open, onOpenChange }) => {
   }, [open, lockScroll, unlockScroll]);
 
   const actions = useMemo(() => {
-    const hasNow = filterPublished(NOW_ITEMS).length > 0;
-    const hasHackathons = filterPublished(HACKATHONS).length > 0;
+    const showDrafts = shouldShowDrafts(search);
+    const hasNow = filterPublished(NOW_ITEMS, showDrafts).length > 0;
+    const hasHackathons = filterPublished(HACKATHONS, showDrafts).length > 0;
 
     const sections = [
       { id: 'sec-hero', group: 'Section', label: 'Jump to Home', run: () => scrollTo('#hero') },
@@ -113,7 +115,7 @@ const CommandPalette = ({ open, onOpenChange }) => {
     ];
 
     return [...sections, ...projectItems, ...quick];
-  }, [navigate, repos, scrollTo]);
+  }, [navigate, repos, scrollTo, search]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -1,5 +1,16 @@
-export const isVisibleEntry = (entry, isDev = import.meta.env.DEV) =>
-  Boolean(entry) && (isDev || entry.draft !== true);
+export const shouldShowDrafts = (search) => {
+  if (!import.meta.env.DEV) return false;
+  const query =
+    typeof search === 'string'
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  return new URLSearchParams(query).get('drafts') === '1';
+};
 
-export const filterPublished = (items, isDev = import.meta.env.DEV) =>
-  items.filter((item) => isVisibleEntry(item, isDev));
+export const isVisibleEntry = (entry, showDrafts = shouldShowDrafts()) =>
+  Boolean(entry) && (showDrafts || entry.draft !== true);
+
+export const filterPublished = (items, showDrafts = shouldShowDrafts()) =>
+  items.filter((item) => isVisibleEntry(item, showDrafts));

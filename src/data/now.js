@@ -1,20 +1,20 @@
 // Data file for Now strip.
-// Entries with `draft: true` are hidden in production builds (`npm run build`) and previewed with a DRAFT badge in dev (`npm run dev`).
+// Draft entries (`draft: true`) are hidden everywhere by default (even in dev) and only shown in dev with `?drafts=1`.
 
 export const NOW_ITEMS = [
   {
     label: 'BUILDING',
-    title: 'Agent-OS & Campus Projects',
+    title: 'Campus & Utility Web Apps',
     detail:
-      'Iterating on local multi-agent orchestration (FastAPI + Ollama + ChromaDB) and full-stack campus utilities.', // TODO(shreyas): Update with what you're actively shipping this month
-    draft: true,
+      'Building KLiCKsy, a set of everyday conversion tools that run fully in the browser, plus campus projects and this portfolio.',
+    draft: false,
   },
   {
     label: 'LEARNING',
-    title: 'Applied AI/ML Systems',
+    title: 'AI/ML & Full-Stack Engineering',
     detail:
-      'Deepening vector retrieval, local LLM inference workflows, and computer vision pipelines.', // TODO(shreyas): Update with current courses/topics
-    draft: true,
+      'Going deeper on AI/ML and full-stack development through hands-on projects, aiming for 2nd-year internships.',
+    draft: false,
   },
   {
     label: 'LOOKING FOR',

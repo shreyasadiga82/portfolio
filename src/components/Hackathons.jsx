@@ -1,23 +1,23 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { FaGithub } from 'react-icons/fa';
 import { HACKATHONS } from '../data/hackathons';
-import { filterPublished } from '../utils/visibility';
+import { filterPublished, shouldShowDrafts } from '../utils/visibility';
 import { useRepos } from '../hooks/useRepos';
 
 const Hackathons = () => {
+  const { search } = useLocation();
+  const showDrafts = shouldShowDrafts(search);
   const { repos } = useRepos({ liveRefresh: false });
-  const visibleHackathons = filterPublished(HACKATHONS);
+  const visibleHackathons = filterPublished(HACKATHONS, showDrafts);
   if (visibleHackathons.length === 0) return null;
 
   const findMatchingRepo = (h) => {
     if (h.projectSlug) {
-      const bySlug = repos.find((r) => r.slug.toLowerCase() === h.projectSlug.toLowerCase());
-      if (bySlug) return bySlug;
+      return repos.find((r) => r.slug.toLowerCase() === h.projectSlug.toLowerCase()) || null;
     }
-    const text = (h.project || '').toLowerCase();
-    return repos.find((r) => text.includes(r.name.toLowerCase()) || text.includes(r.title.toLowerCase())) || null;
+    return null;
   };
 
   return (
@@ -53,8 +53,29 @@ const Hackathons = () => {
 
         <div className="hackathons-timeline">
           {visibleHackathons.map((h, i) => {
-            const metaLine = [h.date, h.venue].filter(Boolean).join(' — ');
             const matchedRepo = findMatchingRepo(h);
+            const metaLine = [
+              h.date,
+              h.venue,
+              h.organiser ? `Organiser: ${h.organiser}` : '',
+              h.track ? `Track: ${h.track}` : '',
+            ]
+              .filter(Boolean)
+              .join(' — ');
+
+            const repoLanguages =
+              h.includeRepoLanguages && matchedRepo
+                ? Object.keys(matchedRepo.languages || {})
+                : [];
+            const stackText = Array.from(
+              new Set([...(h.stack ? [h.stack] : []), ...repoLanguages])
+            ).join(', ');
+
+            const detailsParts = [
+              h.team ? `TEAM: ${h.team}` : '',
+              h.role ? `ROLE: ${h.role}` : '',
+              h.outcome ? `OUTCOME: ${h.outcome}` : '',
+            ].filter(Boolean);
 
             return (
               <motion.div
@@ -65,60 +86,76 @@ const Hackathons = () => {
                 transition={{ duration: 0.4, delay: Math.min(i * 0.05, 0.2) }}
                 className="hackathon-timeline-item"
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                  {metaLine && <div className="hackathon-meta">{metaLine}</div>}
-                  {import.meta.env.DEV && h.draft && (
-                    <span className="draft-badge" style={{ marginBottom: '0.4rem' }}>
-                      DRAFT
-                    </span>
-                  )}
-                </div>
+                {(metaLine || (showDrafts && h.draft)) && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.6rem',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    {metaLine && <div className="hackathon-meta">{metaLine}</div>}
+                    {showDrafts && h.draft && (
+                      <span className="draft-badge" style={{ marginBottom: '0.4rem' }}>
+                        DRAFT
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 <h3
                   className="hackathon-title"
                   style={{ fontSize: 'clamp(1.1rem, 1.8vw, 1.35rem)' }}
                 >
                   {h.title}
                 </h3>
-                {(h.project || h.stack) && (
+
+                {(h.project || stackText) && (
                   <p className="hackathon-detail">
                     {h.project && <strong>{h.project}</strong>}
-                    {h.project && h.stack && ' — '}
-                    {h.stack}
+                    {h.project && stackText && ' — '}
+                    {stackText}
                   </p>
                 )}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '0.75rem',
-                  }}
-                >
-                  {h.team && <div className="hackathon-team">TEAM: {h.team}</div>}
-                  {matchedRepo && (
-                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                      <Link
-                        to={`/projects/${matchedRepo.slug}`}
-                        className="project-link"
-                        style={{ color: 'var(--lime)', minHeight: '36px' }}
-                      >
-                        VIEW CASE STUDY →
-                      </Link>
-                      {matchedRepo.url && (
-                        <a
-                          href={matchedRepo.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+
+                {(detailsParts.length > 0 || matchedRepo) && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    {detailsParts.length > 0 && (
+                      <div className="hackathon-team">{detailsParts.join(' · ')}</div>
+                    )}
+                    {matchedRepo && (
+                      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                        <Link
+                          to={`/projects/${matchedRepo.slug}`}
                           className="project-link"
-                          style={{ color: 'var(--text-on-dark)', minHeight: '36px' }}
+                          style={{ color: 'var(--lime)', minHeight: '36px' }}
                         >
-                          <FaGithub aria-hidden="true" /> REPO
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
+                          VIEW CASE STUDY →
+                        </Link>
+                        {matchedRepo.url && (
+                          <a
+                            href={matchedRepo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="project-link"
+                            style={{ color: 'var(--text-on-dark)', minHeight: '36px' }}
+                          >
+                            <FaGithub aria-hidden="true" /> REPO
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </motion.div>
             );
           })}
